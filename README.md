@@ -1,8 +1,10 @@
 # ทดสอบเสียงพูดภาษาไทยด้วย AI
 
-หน้าเว็บตัวอย่างเสียงภาษาไทย 5 คลิป สร้างด้วยโมเดลโอเพนซอร์ส **F5-TTS-THAI**
+หน้าเว็บตัวอย่างเสียงภาษาไทย 5 คลิป สร้างด้วยโมเดลโอเพนซอร์ส **F5-TTS-THAI** แล้วจูนให้ใกล้เสียงคนจริงด้วยการแตกเสียงเป็นไซน์ 512 ตัว
 
 **เปิดดู:** https://swongsuddee.github.io/thai-tts-demo/
+
+**ผลการทดสอบ:** https://swongsuddee.github.io/thai-tts-demo/results.html
 
 ## เครดิต
 - โมเดล: [VIZINTZOR/F5-TTS-THAI](https://huggingface.co/VIZINTZOR/F5-TTS-THAI) (checkpoint 1,000,000 steps), ไลเซนส์ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

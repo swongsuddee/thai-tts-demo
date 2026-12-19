@@ -1,0 +1,85 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ผลการทดสอบ · จูนเสียง AI ให้ใกล้เสียงคนจริง</title><style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#191919; --muted:#666; --line:#e4e2dc; --accent:#257de0;
+          --c-human:#257de0; --c-before:#f47230; --c-general:#7fa8d6; --c-final:#00b894; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121211; --card:#191919; --ink:#efefef; --muted:#9c9c9c;
+          --line:#33322e; --accent:#338ced; --c-human:#338ced; --c-before:#e76624; --c-final:#00a888; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6;
+         font-family:"Sarabun","Noto Sans Thai","Thonburi",-apple-system,system-ui,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:36px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 8px; } h3 { font-size:17px; margin:0; }
+  .sub, .note { color:var(--muted); } .sub { margin:0 0 24px; } .note { font-size:13px; }
+  nav { display:flex; gap:8px; margin:0 0 22px; flex-wrap:wrap; }
+  nav a { text-decoration:none; color:var(--ink); border:1px solid var(--line); background:var(--card);
+          padding:6px 14px; border-radius:999px; }
+  nav a[aria-current] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .text { margin:6px 0 12px; font-size:17px; }
+  .row { display:grid; grid-template-columns:190px 1fr; align-items:center; gap:12px; margin-top:8px; }
+  .lab { display:flex; gap:8px; align-items:center; } .lab small { display:block; color:var(--muted); font-size:12px; }
+  .sw { width:12px; height:12px; border-radius:3px; flex:none; }
+  audio { width:100%; height:36px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-size:12px; font-weight:600; }
+  tr.hl td { font-weight:600; }
+  .scroll { overflow-x:auto; }
+  img { width:100%; height:auto; border-radius:10px; border:1px solid var(--line); background:#fff; }
+  ul, ol { padding-left:22px; margin:6px 0; } li { margin:3px 0; }
+  code { font-size:13px; background:rgba(127,127,127,.12); padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:13px; margin-top:26px; } footer a, main a { color:var(--accent); }
+  @media (max-width:640px) { .row { grid-template-columns:1fr; } }
+</style></head>
+<body><main><nav><a href="index.html">ฟังเสียง</a><a href="results.html" aria-current=page>ผลการทดสอบ</a></nav><h1>ผลการทดสอบ: จูนเสียง AI ให้ใกล้เสียงคนจริง</h1>
+<p class="sub">ให้โมเดลพูดประโยคเดียวกับเสียงต้นฉบับ แตกทั้งสองเสียงเป็นไซน์ 512 ตัว (ห่างกัน 15 Hz) จัดเวลาให้ตรงกันด้วย DTW แล้ววัดระยะห่าง ·
+  ระยะห่างลดลงจาก 41.5 เหลือ 26.1 (ลดลง 37%) · ค่าที่ใช้กับทุกประโยคได้ลดลง 29%</p>
+
+<section class="card"><h2>ฟังประโยคเดียวกัน</h2><p class="text">“ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย”</p>
+  <div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>คนจริง<small>ต้นฉบับ</small></div></div><audio controls preload="none" src="audio/ref.mp3"></audio></div>
+  <div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>ก่อนจูน<small>speed 0.9 ค่าเดิม</small></div></div><audio controls preload="none" src="audio/refsent_before.mp3"></audio></div>
+  <div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>จูนแล้ว: ทุกประโยค<small>speed 1.3 · seed 3 · EQ 50%</small></div></div><audio controls preload="none" src="audio/refsent_general.mp3"></audio></div>
+  <div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>จูนแล้ว: ใกล้ที่สุด<small>+ EQ 75% + คัดลอก pitch คนจริง</small></div></div><audio controls preload="none" src="audio/refsent_final.mp3"></audio></div>
+  <p class="note">“ใกล้ที่สุด” ใช้เส้น pitch ของคนจริงที่พูดประโยคนี้ จึงทำได้เฉพาะประโยคที่มีเสียงคนจริงอยู่แล้ว เสียง 5 ประโยคในหน้าแรกใช้ค่า “ทุกประโยค”</p></section>
+
+<section class="card"><h2>สรุปตัวเลข</h2><div class="scroll"><table><tr><th></th><th>ระยะห่างรวม ↓</th><th>MFCC ↓</th><th>pitch ผิด (st) ↓</th><th>สเปกตรัมต่าง (dB) ↓</th><th>เสียง/ไม่มีเสียงผิด ↓</th><th>ความยาว</th></tr>
+  <tr class=''><td>ก่อนจูน (speed 0.9)</td><td>41.5</td><td>33.0</td><td>4.0</td><td>5.4</td><td>14.1%</td><td>1.42×</td></tr><tr class=''><td>จูนแล้ว: ทุกประโยค</td><td>29.5</td><td>26.5</td><td>2.0</td><td>2.9</td><td>3.0%</td><td>0.99×</td></tr><tr class='hl'><td>จูนแล้ว: ใกล้ที่สุด</td><td>26.1</td><td>23.6</td><td>1.7</td><td>2.5</td><td>1.1%</td><td>0.99×</td></tr></table></div></section>
+
+<section class="card"><h2>ไซน์ 512 ตัวของแต่ละเวอร์ชัน</h2>
+  <img src="img/final_sine_result.png" alt="สเปกโตรแกรมไซน์ 512 ตัวของเสียงคนจริง ก่อนจูน และหลังจูน พร้อมกราฟแอมพลิจูดเฉลี่ย">
+  <p class="note">เวอร์ชันก่อนจูนยาวกว่าคนจริง 1.4 เท่าและมีไซน์ย่าน 4–7 kHz เกินมา (เสียงซ่า) เวอร์ชันจูนแล้วมีจังหวะและรูปร่างใกล้คนจริง</p></section>
+
+<section class="card"><h2>สิ่งที่พบ</h2><ol>
+  <li><b>ความเร็วการพูดช่วยมากที่สุด</b> ค่าเดิม speed 0.9 พูดช้ากว่าคนจริง 1.4 เท่า ปรับเป็น 1.3 แล้วความยาวเหลือ 0.99 เท่า</li>
+  <li><b>seed ของการสุ่มมีผลพอๆ กับการตั้งค่า</b> ชุดที่ดีที่สุดคือ seed 3 การเพิ่ม step จาก 32 เป็น 64 ไม่ได้ช่วยชัดเจน</li>
+  <li><b>EQ ไซน์ 50–75% ช่วย</b> ลดเสียงซ่าย่านสูง ถ้าแรง 100% จะแก้เกิน</li>
+  <li><b>การขยาย pitch ทำให้แย่ลง</b> เมื่อพูดด้วยความเร็วที่ถูกต้อง เสียงไม่ได้ราบเรียบเกินไป ข้อสรุปจากการเทียบข้ามประโยครอบก่อนจึงไม่ถูกต้อง</li>
+  <li><b>คัดลอกเส้น pitch ของคนจริง (Praat PSOLA)</b> ได้ผลใกล้ที่สุด แต่ใช้ได้เฉพาะประโยคที่มีต้นฉบับ</li></ol></section>
+
+<section class="card"><h2>ขั้นที่ 1: ค้นหาการตั้งค่าการสร้างเสียง (24 ชุด)</h2>
+  <div class="scroll"><table><tr><th></th><th>ระยะห่างรวม ↓</th><th>MFCC ↓</th><th>pitch ผิด (st) ↓</th><th>สเปกตรัมต่าง (dB) ↓</th><th>เสียง/ไม่มีเสียงผิด ↓</th><th>ความยาว</th></tr><tr class='hl'><td>seed 3 · speed 1.3 · step 32</td><td>31.6</td><td>27.1</td><td>3.2</td><td>4.3</td><td>2.3%</td><td>0.99×</td></tr><tr class=''><td>seed 3 · speed 1.15 · step 32</td><td>32.3</td><td>28.0</td><td>3.0</td><td>3.7</td><td>3.1%</td><td>1.01×</td></tr><tr class=''><td>seed 1 · speed 1.15 · step 32</td><td>35.3</td><td>30.8</td><td>2.9</td><td>4.6</td><td>2.1%</td><td>1.06×</td></tr><tr class=''><td>seed 1 · speed 1.3 · step 32</td><td>35.8</td><td>30.8</td><td>3.4</td><td>4.6</td><td>2.2%</td><td>0.96×</td></tr><tr class=''><td>seed 2 · speed 1.3 · step 32</td><td>36.9</td><td>32.5</td><td>3.0</td><td>3.8</td><td>3.2%</td><td>0.97×</td></tr><tr class=''><td>seed 2 · speed 1.15 · step 32</td><td>38.1</td><td>32.4</td><td>3.7</td><td>4.6</td><td>4.2%</td><td>1.09×</td></tr><tr class=''><td>seed 1 · speed 1.0 · step 32</td><td>38.5</td><td>32.7</td><td>3.5</td><td>4.5</td><td>2.8%</td><td>1.19×</td></tr><tr class=''><td>seed 2 · speed 0.8 · step 32</td><td>39.0</td><td>29.3</td><td>2.9</td><td>7.5</td><td>22.6%</td><td>1.70×</td></tr><tr class=''><td>seed 2 · speed 1.0 · step 64</td><td>39.1</td><td>30.4</td><td>4.2</td><td>6.4</td><td>14.4%</td><td>1.36×</td></tr><tr class=''><td>seed 1 · speed 1.0 · step 64</td><td>39.2</td><td>33.5</td><td>3.1</td><td>5.1</td><td>4.5%</td><td>1.18×</td></tr><tr class=''><td>seed 3 · speed 1.0 · step 32</td><td>39.6</td><td>32.1</td><td>3.4</td><td>6.6</td><td>10.3%</td><td>1.32×</td></tr><tr class=''><td>seed 2 · speed 1.0 · step 32</td><td>39.8</td><td>31.1</td><td>4.9</td><td>5.0</td><td>10.7%</td><td>1.36×</td></tr><tr class=''><td>seed 3 · speed 1.0 · step 64</td><td>40.2</td><td>32.1</td><td>3.0</td><td>7.0</td><td>19.3%</td><td>1.34×</td></tr><tr class=''><td>seed 1 · speed 0.8 · step 64</td><td>40.3</td><td>29.7</td><td>2.7</td><td>8.3</td><td>32.7%</td><td>1.64×</td></tr><tr class=''><td>seed 3 · speed 0.8 · step 32</td><td>40.3</td><td>29.4</td><td>4.1</td><td>6.5</td><td>27.3%</td><td>1.64×</td></tr><tr class=''><td>seed 1 · speed 0.9 · step 64</td><td>40.7</td><td>32.8</td><td>4.4</td><td>5.1</td><td>8.2%</td><td>1.33×</td></tr><tr class=''><td>seed 3 · speed 0.8 · step 64</td><td>40.8</td><td>29.7</td><td>4.2</td><td>7.0</td><td>26.6%</td><td>1.64×</td></tr><tr class=''><td>seed 2 · speed 0.9 · step 32</td><td>41.1</td><td>31.6</td><td>3.3</td><td>8.2</td><td>21.6%</td><td>1.49×</td></tr><tr class=''><td>seed 2 · speed 0.9 · step 64</td><td>41.3</td><td>32.3</td><td>3.2</td><td>8.2</td><td>18.8%</td><td>1.49×</td></tr><tr class=''><td>seed 1 · speed 0.9 · step 32</td><td>41.6</td><td>33.0</td><td>4.0</td><td>5.4</td><td>14.4%</td><td>1.42×</td></tr><tr class=''><td>seed 1 · speed 0.8 · step 32</td><td>41.7</td><td>31.5</td><td>2.8</td><td>7.3</td><td>31.4%</td><td>1.64×</td></tr><tr class=''><td>seed 2 · speed 0.8 · step 64</td><td>45.5</td><td>35.9</td><td>2.8</td><td>9.3</td><td>19.4%</td><td>1.70×</td></tr><tr class=''><td>seed 3 · speed 0.9 · step 32</td><td>45.9</td><td>36.7</td><td>3.9</td><td>6.2</td><td>18.3%</td><td>1.49×</td></tr><tr class=''><td>seed 3 · speed 0.9 · step 64</td><td>46.0</td><td>36.9</td><td>3.9</td><td>6.0</td><td>17.9%</td><td>1.49×</td></tr></table></div>
+  <p class="note">เรียงจากใกล้ที่สุด · ตัวหนา = ชุดที่เลือก · cfg 2.0 ทุกชุด</p></section>
+
+<section class="card"><h2>ขั้นที่ 2: ปรับหลังสร้างเสียง (ค่าที่ใช้กับทุกประโยคได้)</h2>
+  <div class="scroll"><table><tr><th></th><th>ระยะห่างรวม ↓</th><th>MFCC ↓</th><th>pitch ผิด (st) ↓</th><th>สเปกตรัมต่าง (dB) ↓</th><th>เสียง/ไม่มีเสียงผิด ↓</th><th>ความยาว</th></tr><tr class='hl'><td>EQ 50%</td><td>29.5</td><td>26.5</td><td>2.0</td><td>2.9</td><td>3.0%</td><td>0.99×</td></tr><tr class=''><td>EQ 75%</td><td>30.7</td><td>27.0</td><td>2.7</td><td>2.7</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 100%</td><td>31.0</td><td>27.6</td><td>2.5</td><td>2.7</td><td>2.5%</td><td>0.99×</td></tr><tr class='hl'><td>ไม่ปรับ</td><td>31.1</td><td>27.1</td><td>2.6</td><td>4.3</td><td>2.5%</td><td>0.99×</td></tr><tr class=''><td>EQ 0%</td><td>31.1</td><td>27.1</td><td>2.6</td><td>4.3</td><td>2.5%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ขยาย pitch ×1.15</td><td>32.1</td><td>28.9</td><td>2.2</td><td>3.3</td><td>2.3%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ย้าย pitch กลาง</td><td>32.3</td><td>28.9</td><td>2.3</td><td>3.2</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ขยาย pitch ×1.15</td><td>32.4</td><td>28.8</td><td>2.7</td><td>3.0</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ย้าย pitch กลาง</td><td>32.9</td><td>29.4</td><td>2.4</td><td>3.4</td><td>1.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ย้าย pitch กลาง</td><td>33.1</td><td>29.1</td><td>2.9</td><td>3.5</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ขยาย pitch ×1.15 + ย้าย pitch กลาง</td><td>33.3</td><td>29.7</td><td>2.7</td><td>3.1</td><td>0.8%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ขยาย pitch ×1.3</td><td>33.3</td><td>29.6</td><td>2.8</td><td>3.0</td><td>0.6%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ขยาย pitch ×1.15</td><td>33.4</td><td>29.2</td><td>3.0</td><td>4.3</td><td>1.3%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ขยาย pitch ×1.3</td><td>33.5</td><td>30.1</td><td>2.4</td><td>3.2</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ขยาย pitch ×1.3</td><td>33.7</td><td>29.6</td><td>2.8</td><td>4.4</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ขยาย pitch ×1.15</td><td>33.8</td><td>29.9</td><td>2.9</td><td>3.0</td><td>1.5%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ขยาย pitch ×1.15 + ย้าย pitch กลาง</td><td>33.8</td><td>30.1</td><td>2.7</td><td>3.3</td><td>1.3%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ย้าย pitch กลาง</td><td>33.8</td><td>29.7</td><td>2.6</td><td>4.3</td><td>3.4%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ขยาย pitch ×1.15 + ย้าย pitch กลาง</td><td>33.9</td><td>30.1</td><td>2.9</td><td>2.9</td><td>1.3%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ขยาย pitch ×1.3</td><td>34.0</td><td>30.5</td><td>2.6</td><td>2.8</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ขยาย pitch ×1.3 + ย้าย pitch กลาง</td><td>34.9</td><td>31.1</td><td>3.0</td><td>2.9</td><td>0.6%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ขยาย pitch ×1.3 + ย้าย pitch กลาง</td><td>35.3</td><td>31.8</td><td>2.4</td><td>3.2</td><td>2.8%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ขยาย pitch ×1.5</td><td>35.5</td><td>31.9</td><td>2.6</td><td>2.9</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ขยาย pitch ×1.3 + ย้าย pitch กลาง</td><td>35.8</td><td>32.0</td><td>2.9</td><td>2.9</td><td>1.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ขยาย pitch ×1.5</td><td>35.9</td><td>32.0</td><td>2.7</td><td>3.6</td><td>2.6%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ขยาย pitch ×1.5</td><td>36.0</td><td>32.0</td><td>3.0</td><td>2.8</td><td>3.0%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ขยาย pitch ×1.15 + ย้าย pitch กลาง</td><td>36.0</td><td>31.3</td><td>3.4</td><td>4.5</td><td>1.3%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ขยาย pitch ×1.5</td><td>37.0</td><td>32.2</td><td>3.3</td><td>4.8</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ขยาย pitch ×1.3 + ย้าย pitch กลาง</td><td>37.6</td><td>33.5</td><td>2.8</td><td>4.3</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + ขยาย pitch ×1.5 + ย้าย pitch กลาง</td><td>38.0</td><td>34.0</td><td>3.1</td><td>2.8</td><td>1.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 50% + ขยาย pitch ×1.5 + ย้าย pitch กลาง</td><td>38.7</td><td>34.4</td><td>3.1</td><td>3.7</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + ขยาย pitch ×1.5 + ย้าย pitch กลาง</td><td>39.5</td><td>35.3</td><td>3.3</td><td>3.1</td><td>1.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + ขยาย pitch ×1.5 + ย้าย pitch กลาง</td><td>42.2</td><td>37.6</td><td>3.3</td><td>4.6</td><td>1.3%</td><td>0.99×</td></tr></table></div>
+  <p class="note">ปรับจากเสียงของชุดที่ดีที่สุดในขั้นที่ 1 · EQ = ปรับแอมพลิจูด A<sub>k</sub> ของไซน์ให้สเปกตรัมเฉลี่ยตรงกับคนจริง · ปรับ pitch ด้วย Praat PSOLA</p></section>
+
+<section class="card"><h2>ขั้นที่ 2: คัดลอก pitch คนจริง (เฉพาะประโยคนี้)</h2>
+  <div class="scroll"><table><tr><th></th><th>ระยะห่างรวม ↓</th><th>MFCC ↓</th><th>pitch ผิด (st) ↓</th><th>สเปกตรัมต่าง (dB) ↓</th><th>เสียง/ไม่มีเสียงผิด ↓</th><th>ความยาว</th></tr><tr class='hl'><td>EQ 75% + คัดลอก pitch คนจริง 100%</td><td>26.1</td><td>23.6</td><td>1.7</td><td>2.5</td><td>1.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + คัดลอก pitch คนจริง 100%</td><td>27.1</td><td>24.1</td><td>2.0</td><td>2.5</td><td>2.1%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + คัดลอก pitch คนจริง 100%</td><td>27.8</td><td>24.3</td><td>2.3</td><td>4.1</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 75% + คัดลอก pitch คนจริง 50%</td><td>28.2</td><td>25.4</td><td>1.9</td><td>2.8</td><td>1.5%</td><td>0.99×</td></tr><tr class=''><td>EQ 100% + คัดลอก pitch คนจริง 50%</td><td>30.3</td><td>26.8</td><td>2.6</td><td>2.7</td><td>1.7%</td><td>0.99×</td></tr><tr class=''><td>EQ 0% + คัดลอก pitch คนจริง 50%</td><td>30.7</td><td>26.9</td><td>2.4</td><td>4.5</td><td>2.5%</td><td>0.99×</td></tr></table></div></section>
+
+<section class="card"><h2>วิธีวัด</h2><ul>
+  <li><b>MFCC</b> ระยะห่างของ MFCC 24 ค่าหลังจัดเวลาด้วย DTW คิดเฉพาะช่วงที่มีเสียงพูด (สเกลไม่เท่ากับ MCD มาตรฐาน ใช้จัดอันดับ)</li>
+  <li><b>pitch ผิด</b> RMSE ของ F0 (semitone) ตามเส้นทาง DTW วัดด้วย WORLD harvest และ median filter</li>
+  <li><b>สเปกตรัมต่าง</b> RMS ของผลต่างแอมพลิจูดเฉลี่ยของไซน์ 512 ตัว ช่วง 80–7,680 Hz</li>
+  <li><b>ระยะห่างรวม</b> = MFCC + pitch (st) + 0.25 × สเปกตรัม + 10 × เสียง/ไม่มีเสียงผิด + 5 × |ln ความยาว| (น้ำหนักตั้งเอง ไม่ใช่มาตรฐาน)</li>
+  <li>ข้อจำกัด: ตัววัด pitch คลาดเคลื่อนได้กับเสียงสังเคราะห์ · ค่าที่จูนเหมาะกับเสียงต้นแบบคนนี้ · ยังไม่มีการทดสอบฟังโดยคน</li></ul></section>
+<footer>โมเดล: <a href="https://huggingface.co/VIZINTZOR/F5-TTS-THAI">VIZINTZOR/F5-TTS-THAI</a> (CC BY 4.0) ·
+  เสียงต้นแบบจาก repo ของโมเดล · เสียงทั้งหมดในหน้านี้สร้างด้วย AI ยกเว้นเสียง "คนจริง" ·
+  <a href="https://github.com/swongsuddee/thai-tts-demo">source</a></footer></main><script>
+  const all = [...document.querySelectorAll('audio')];
+  all.forEach(a => a.addEventListener('play', () => all.forEach(o => o !== a && o.pause())));
+</script></body></html>
