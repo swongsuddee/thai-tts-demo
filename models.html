@@ -50,7 +50,7 @@
       <td>0.46</td><td>2.1 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--c-general)"></span> F5-TTS-THAI v2 (IPA)</td>
       <td>CC BY-NC</td><td>4.9%</td><td>10.2%</td><td>0.964</td><td>0.952</td>
       <td>0.47</td><td>2.1 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--muted)"></span> Audio8-TTS Realistic Air</td>
-      <td>Apache-2.0</td><td>17.1%</td><td>2.3%</td><td>0.959</td><td>0.847</td>
+      <td>Apache-2.0</td><td>17.1%</td><td>1.1%</td><td>0.959</td><td>0.847</td>
       <td>0.92</td><td>5.7 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--line)"></span> เสียงไทยในตัว macOS (ตัวเช็กระบบวัดผล)</td>
       <td>–</td><td>3.4%</td><td>0.0%</td><td>0.768</td><td>0.542</td>
       <td>0.16</td><td>–</td></tr></table></div>
@@ -60,8 +60,11 @@
 <section class="card"><h2>อ่านไทยผิดแยกตามความยาก</h2><div class="scroll"><table><tr><th>โมเดล</th><th>วรรณยุกต์</th><th>ควบกล้ำ</th><th>การันต์</th><th>คำอ่านไม่ตรงรูป</th><th>คำยืม</th><th>ตัวเลข/เวลา/วันที่</th><th>ไทยปนอังกฤษ</th><th>ประโยคยาว/คำถาม</th></tr><tr><td>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน</td><td>2.2%</td><td>0.0%</td><td>0.0%</td><td>2.2%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td></tr><tr><td>VoxCPM2</td><td>2.2%</td><td>0.0%</td><td>0.0%</td><td>2.2%</td><td>0.0%</td><td>4.5%</td><td>0.0%</td><td>0.0%</td></tr><tr><td>F5-TTS-THAI v1</td><td>3.2%</td><td>0.0%</td><td>0.0%</td><td>2.2%</td><td>12.1%</td><td>6.8%</td><td>16.7%</td><td>1.9%</td></tr><tr><td>F5-TTS-THAI v2 (IPA)</td><td>8.6%</td><td>1.9%</td><td>5.8%</td><td>2.9%</td><td>4.7%</td><td>7.6%</td><td>20.4%</td><td>0.0%</td></tr><tr><td>Audio8-TTS Realistic Air</td><td>24.1%</td><td>13.0%</td><td>0.7%</td><td>9.2%</td><td>14.7%</td><td>48.9%</td><td>4.5%</td><td>9.4%</td></tr></table></div></section>
 <section class="card"><h2>ทดลองเทรน LoRA บนเครื่อง (LibriVox)</h2>
       <p>ทดสอบว่าเทรน VoxCPM2 บน MacBook M5 Pro ได้จริงก่อนใช้เสียงไทย · ข้อมูล: หนังสือเสียง <i>The Jungle Book</i> (LibriVox, public domain) ผู้อ่านคนเดียว</p>
-      <div class="scroll"><table><tr><th>รุ่น</th><th>WER อังกฤษ</th><th>ความเหมือนผู้อ่าน</th><th>RTF</th></tr><tr><td>VoxCPM2 zero-shot (โคลนจากคลิปเดียว)</td><td>3.2%</td><td>0.934</td><td>0.76</td></tr><tr><td>VoxCPM2 + LoRA 0200 steps (42 นาที)</td><td>0.0%</td><td>0.948</td><td>0.84</td></tr><tr><td>VoxCPM2 + LoRA 0400 steps (42 นาที)</td><td>6.3%</td><td>0.944</td><td>0.84</td></tr></table></div>
-      <p class="note">ความเหมือนผู้อ่านวัดเทียบกับเสียงจริงของผู้อ่าน LibriVox (ไม่ใช่เสียงต้นแบบภาษาไทย)</p></section>
+      <div class="scroll"><table><tr><th>รุ่น</th><th>WER อังกฤษ</th><th>ความเหมือนผู้อ่าน</th><th>RTF</th></tr><tr><td>VoxCPM2 zero-shot (โคลนจากคลิปเดียว)</td><td>0.0%</td><td>0.934</td><td>0.76</td></tr><tr><td>VoxCPM2 + LoRA 200 สเต็ป (เทรน 42 นาที)</td><td>0.0%</td><td>0.948</td><td>0.84</td></tr><tr><td>VoxCPM2 + LoRA 400 สเต็ป (เทรน 42 นาที)</td><td>0.0%</td><td>0.944</td><td>0.84</td></tr></table></div>
+      <ul><li><b>เทรนบนเครื่องได้จริง</b>: LoRA r=32 บน GPU ของ Mac (fp32) ~8.5 วินาที/สเต็ป · 400 สเต็ปใช้ ~1 ชั่วโมง · หน่วยความจำ ~12 GB</li>
+        <li>LoRA 200 สเต็ปเหมือนผู้อ่านจริงมากขึ้นกว่าโคลนจากคลิปเดียว และยังอ่านถูกทุกคำ</li>
+        <li>เทรนต่อถึง 400 สเต็ปไม่ดีขึ้น (val loss เริ่มเพิ่มหลัง ~100–200 สเต็ป = เริ่มจำข้อมูลเกิน) → กับเสียงไทยจะใช้ ~150–250 สเต็ป และเลือก checkpoint จาก val loss</li></ul>
+      <p class="note">ความเหมือนผู้อ่านวัดเทียบกับคลิปจริงของผู้อ่าน 6 คลิปที่โมเดลไม่เคยเห็นตอนเทรน (ไม่ใช่คลิปที่ใช้โคลน) · ทดสอบ 8 ประโยคอังกฤษ ผลยังเป็นตัวอย่างเล็ก</p></section>
 <h2 style="margin:22px 0 10px">ฟังเปรียบเทียบ</h2>
 <section class="card"><h3>เสียงต้นแบบ (คนจริง)</h3><p class="text">“ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย”</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
       <div>คนจริง<small>ทุกโมเดลใช้คลิปนี้โคลนเสียง</small></div></div><audio controls preload="none" src="audio/ref.mp3"></audio></div></section>
@@ -105,7 +108,7 @@
       <div>VoxCPM2<small>WER 18.2% · ASR ได้ยิน: “The train leaves at 7.65 and costs $12,000.”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
       <div>F5-TTS-THAI v1<small>WER 72.7% · ASR ได้ยิน: “The train leaves a jet-right C-10 pair and costs Cip Song dollars.”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
       <div>F5-TTS-THAI v2 (IPA)<small>WER 36.4% · ASR ได้ยิน: “The trend leaves at $745 and costs $12.”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
-      <div>Audio8-TTS Realistic Air<small>WER 18.2% · ASR ได้ยิน: “The train leaves at $7.45 and costs $12.00.”</small></div></div><audio controls preload="none" src="audio/t1_audio8_en05.mp3"></audio></div></article>
+      <div>Audio8-TTS Realistic Air<small>WER 9.1% · ASR ได้ยิน: “The train leaves at $7.45 and costs $12.00.”</small></div></div><audio controls preload="none" src="audio/t1_audio8_en05.mp3"></audio></div></article>
 <p class="note">ชุดทดสอบ สคริปต์วัดผล และตัวสร้างเสียงของแต่ละโมเดลอยู่ในโฟลเดอร์ <code>eval/</code> ของโปรเจกต์</p><footer>โมเดล: <a href="https://huggingface.co/VIZINTZOR/F5-TTS-THAI">VIZINTZOR/F5-TTS-THAI</a> (ระบุ CC BY 4.0 แต่ฐานคือ <a href="https://huggingface.co/SWivid/F5-TTS">F5-TTS</a> ซึ่งเป็น CC BY-NC 4.0 จึงห้ามใช้เชิงพาณิชย์) ·
   <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> และ <a href="https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air">Audio8-TTS</a> (Apache-2.0) ·
   เสียงต้นแบบจาก repo ของโมเดล · เสียงทั้งหมดในหน้านี้สร้างด้วย AI ยกเว้นเสียง "คนจริง" ·
