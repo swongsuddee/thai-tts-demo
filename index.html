@@ -27,11 +27,12 @@
   .scroll { overflow-x:auto; }
   img { width:100%; height:auto; border-radius:10px; border:1px solid var(--line); background:#fff; }
   ul, ol { padding-left:22px; margin:6px 0; } li { margin:3px 0; }
-  code { font-size:13px; background:rgba(127,127,127,.12); padding:1px 5px; border-radius:4px; }
+  code { font-size:13px; background:rgba(127,127,127,.12); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+  main { overflow-wrap:anywhere; } .scroll { max-width:100%; }
   footer { color:var(--muted); font-size:13px; margin-top:26px; } footer a, main a { color:var(--accent); }
   @media (max-width:640px) { .row { grid-template-columns:1fr; } }
 </style></head>
-<body><main><nav><a href="index.html" aria-current=page>ฟังเสียง</a><a href="results.html">ผลการทดสอบ</a></nav><h1>ทดสอบเสียงพูดภาษาไทยด้วย AI</h1>
+<body><main><nav><a href="index.html" aria-current=page>ฟังเสียง</a><a href="results.html">ผลการจูนเสียง</a><a href="models.html">เทียบโมเดล</a></nav><h1>ทดสอบเสียงพูดภาษาไทยด้วย AI</h1>
 <p class="sub">สร้างด้วย <b>F5-TTS-THAI</b> ของนักพัฒนาไทย (VIZINTZOR) บน MacBook M1 แล้วจูนให้ใกล้เสียงคนจริงด้วยการแตกเสียงเป็นไซน์ 512 ตัว
   · ดูวิธีและตัวเลขได้ที่ <a href="results.html">ผลการทดสอบ</a></p>
 <section class="card"><h2>เสียงต้นแบบ (คนจริง)</h2><p class="text">“ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย”</p>
@@ -60,6 +61,7 @@
       <div>เวอร์ชันแรก<small>7.3 วินาที</small></div></div><audio controls preload="none" src="audio/story_v1.mp3"></audio></div></article>
 <p class="note">ค่าที่จูนแล้ว: speed 1.3, seed 3, step 32, cfg 2.0, EQ ไซน์ 50% ·
   เวอร์ชันแรก: speed 0.9, step 32, ไม่มี EQ</p><footer>โมเดล: <a href="https://huggingface.co/VIZINTZOR/F5-TTS-THAI">VIZINTZOR/F5-TTS-THAI</a> (ระบุ CC BY 4.0 แต่ฐานคือ <a href="https://huggingface.co/SWivid/F5-TTS">F5-TTS</a> ซึ่งเป็น CC BY-NC 4.0 จึงห้ามใช้เชิงพาณิชย์) ·
+  <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> และ <a href="https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air">Audio8-TTS</a> (Apache-2.0) ·
   เสียงต้นแบบจาก repo ของโมเดล · เสียงทั้งหมดในหน้านี้สร้างด้วย AI ยกเว้นเสียง "คนจริง" ·
   <a href="https://github.com/swongsuddee/thai-tts-demo">source</a></footer></main><script>
   const all = [...document.querySelectorAll('audio')];

@@ -1,0 +1,112 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>เทียบโมเดลเสียงพูดภาษาไทย (zero-shot)</title><style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#191919; --muted:#666; --line:#e4e2dc; --accent:#257de0;
+          --c-human:#257de0; --c-before:#f47230; --c-general:#7fa8d6; --c-final:#00b894; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121211; --card:#191919; --ink:#efefef; --muted:#9c9c9c;
+          --line:#33322e; --accent:#338ced; --c-human:#338ced; --c-before:#e76624; --c-final:#00a888; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6;
+         font-family:"Sarabun","Noto Sans Thai","Thonburi",-apple-system,system-ui,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:36px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 8px; } h3 { font-size:17px; margin:0; }
+  .sub, .note { color:var(--muted); } .sub { margin:0 0 24px; } .note { font-size:13px; }
+  nav { display:flex; gap:8px; margin:0 0 22px; flex-wrap:wrap; }
+  nav a { text-decoration:none; color:var(--ink); border:1px solid var(--line); background:var(--card);
+          padding:6px 14px; border-radius:999px; }
+  nav a[aria-current] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; }
+  .text { margin:6px 0 12px; font-size:17px; }
+  .row { display:grid; grid-template-columns:190px 1fr; align-items:center; gap:12px; margin-top:8px; }
+  .lab { display:flex; gap:8px; align-items:center; } .lab small { display:block; color:var(--muted); font-size:12px; }
+  .sw { width:12px; height:12px; border-radius:3px; flex:none; }
+  audio { width:100%; height:36px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-size:12px; font-weight:600; }
+  tr.hl td { font-weight:600; }
+  .scroll { overflow-x:auto; }
+  img { width:100%; height:auto; border-radius:10px; border:1px solid var(--line); background:#fff; }
+  ul, ol { padding-left:22px; margin:6px 0; } li { margin:3px 0; }
+  code { font-size:13px; background:rgba(127,127,127,.12); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+  main { overflow-wrap:anywhere; } .scroll { max-width:100%; }
+  footer { color:var(--muted); font-size:13px; margin-top:26px; } footer a, main a { color:var(--accent); }
+  @media (max-width:640px) { .row { grid-template-columns:1fr; } }
+</style></head>
+<body><main><nav><a href="index.html">ฟังเสียง</a><a href="results.html">ผลการจูนเสียง</a><a href="models.html" aria-current=page>เทียบโมเดล</a></nav><h1>เทียบโมเดลเสียงพูด (zero-shot)</h1>
+<p class="sub">ทุกโมเดลได้เสียงต้นแบบเดียวกัน ข้อความเดียวกัน ไม่จูน ไม่ปรับแต่งหลังสร้าง · ทดสอบบน MacBook M5 Pro (GPU ของ Apple) · อัปเดต 23 ธ.ค. 2026</p>
+<section class="card"><h2>สรุป</h2><ul>
+  <li><b>VoxCPM2 ชนะทุกด้านที่สำคัญ</b>: อ่านไทยผิด 1.5% อังกฤษผิด 2.3% และไลเซนส์ Apache-2.0 เทรนต่อและใช้เชิงพาณิชย์ได้ → เลือกเป็นหัวเชื้อหลัก</li>
+  <li><b>แปลงตัวเลข/เวลาเป็นคำอ่านก่อนสังเคราะห์</b> (ไม่ต้องเทรน) ลดความผิดลงอีก: ไทย 1.5% → <b>0.8%</b>, อังกฤษ 2.3% → <b>0.0%</b></li>
+  <li>F5-TTS-THAI v2 (IPA) อ่านไทยผิดมากกว่า v1 เล็กน้อย แต่พาน้ำเสียงข้ามไปภาษาอังกฤษได้เหมือนที่สุด → แนว IPA มีอนาคต แต่ต้องปรับตัวแปลง IPA ก่อน</li>
+  <li>Audio8 อังกฤษดี แต่ภาษาไทยยังใช้ไม่ได้ (อ่านตัวเลข/วันที่เป็นเสียงมั่ว)</li></ul></section>
+<section class="card"><h2>ตารางผล (30 ประโยค: ไทย 22 · อังกฤษ 8)</h2><div class="scroll"><table>
+  <tr><th>โมเดล</th><th>ไลเซนส์</th><th>อ่านไทยผิด (CER) ↓</th><th>อ่านอังกฤษผิด (WER) ↓</th><th>เหมือนต้นแบบ ไทย ↑</th><th>เหมือนต้นแบบ อังกฤษ ↑</th><th>RTF ↓</th><th>หน่วยความจำ</th></tr>
+  <tr class="hl"><td><span class="sw" style="display:inline-block;background:var(--c-final)"></span> VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน</td>
+      <td>Apache-2.0</td><td>0.8%</td><td>0.0%</td><td>0.965</td><td>0.837</td>
+      <td>0.79</td><td>11.8 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--c-human)"></span> VoxCPM2</td>
+      <td>Apache-2.0</td><td>1.5%</td><td>2.3%</td><td>0.964</td><td>0.854</td>
+      <td>0.83</td><td>11.8 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--c-before)"></span> F5-TTS-THAI v1</td>
+      <td>CC BY-NC</td><td>3.8%</td><td>10.5%</td><td>0.949</td><td>0.840</td>
+      <td>0.46</td><td>2.1 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--c-general)"></span> F5-TTS-THAI v2 (IPA)</td>
+      <td>CC BY-NC</td><td>4.9%</td><td>10.2%</td><td>0.964</td><td>0.952</td>
+      <td>0.47</td><td>2.1 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--muted)"></span> Audio8-TTS Realistic Air</td>
+      <td>Apache-2.0</td><td>17.1%</td><td>2.3%</td><td>0.959</td><td>0.847</td>
+      <td>0.92</td><td>5.7 GB</td></tr><tr class=""><td><span class="sw" style="display:inline-block;background:var(--line)"></span> เสียงไทยในตัว macOS (ตัวเช็กระบบวัดผล)</td>
+      <td>–</td><td>3.4%</td><td>0.0%</td><td>0.768</td><td>0.542</td>
+      <td>0.16</td><td>–</td></tr></table></div>
+  <p class="note">อ่านผิดวัดโดยให้ AI ถอดเสียงกลับเป็นข้อความ (ไทย: <code>biodatlab/whisper-th-medium-combined</code> · อังกฤษ: <code>whisper-large-v3-turbo</code>) แล้วเทียบกับคำอ่านที่ถูก ·
+  ความเหมือนต้นแบบวัดด้วย <code>wavlm-base-plus-sv</code> (0–1; ผู้พูดคนเดียวกัน ≈ 0.91, คนละคน ≈ 0.77) · RTF = เวลาสร้าง ÷ ความยาวเสียง (ต่ำกว่า 1 = เร็วกว่าเวลาจริง) ·
+  แถว macOS ไม่ได้โคลนเสียง ใช้เช็กว่าระบบวัดผลทำงานถูก</p></section>
+<section class="card"><h2>อ่านไทยผิดแยกตามความยาก</h2><div class="scroll"><table><tr><th>โมเดล</th><th>วรรณยุกต์</th><th>ควบกล้ำ</th><th>การันต์</th><th>คำอ่านไม่ตรงรูป</th><th>คำยืม</th><th>ตัวเลข/เวลา/วันที่</th><th>ไทยปนอังกฤษ</th><th>ประโยคยาว/คำถาม</th></tr><tr><td>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน</td><td>2.2%</td><td>0.0%</td><td>0.0%</td><td>2.2%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td></tr><tr><td>VoxCPM2</td><td>2.2%</td><td>0.0%</td><td>0.0%</td><td>2.2%</td><td>0.0%</td><td>4.5%</td><td>0.0%</td><td>0.0%</td></tr><tr><td>F5-TTS-THAI v1</td><td>3.2%</td><td>0.0%</td><td>0.0%</td><td>2.2%</td><td>12.1%</td><td>6.8%</td><td>16.7%</td><td>1.9%</td></tr><tr><td>F5-TTS-THAI v2 (IPA)</td><td>8.6%</td><td>1.9%</td><td>5.8%</td><td>2.9%</td><td>4.7%</td><td>7.6%</td><td>20.4%</td><td>0.0%</td></tr><tr><td>Audio8-TTS Realistic Air</td><td>24.1%</td><td>13.0%</td><td>0.7%</td><td>9.2%</td><td>14.7%</td><td>48.9%</td><td>4.5%</td><td>9.4%</td></tr></table></div></section>
+
+<h2 style="margin:22px 0 10px">ฟังเปรียบเทียบ</h2>
+<section class="card"><h3>เสียงต้นแบบ (คนจริง)</h3><p class="text">“ฉันเดินทางไปเที่ยวที่จังหวัดเชียงใหม่ในช่วงฤดูหนาวเพื่อสัมผัสอากาศเย็นสบาย”</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>คนจริง<small>ทุกโมเดลใช้คลิปนี้โคลนเสียง</small></div></div><audio controls preload="none" src="audio/ref.mp3"></audio></div></section>
+<article class="card"><h3>th02 · วรรณยุกต์</h3><p class="text">ไม้ใหม่ไม่ไหม้ แต่ไม้ไหม้ไม่ใหม่</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>CER 6.5% · ASR ได้ยิน: “ไม้ ใหม่ ไม่ ไหม้ แต่ ไม้ ไม้ ไม้ ใหม่”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_th02.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>CER 6.5% · ASR ได้ยิน: “ไม้ ใหม่ ไม่ ไหม้ แต่ ไม้ ไม้ ไม้ ใหม่”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_th02.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>CER 9.7% · ASR ได้ยิน: “ไม้ ใหม่ ไม่ ใหม่ แต่ ไม้ ไม้ ไม่ ใหม่”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_th02.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>CER 25.8% · ASR ได้ยิน: “ไม้ใหม่ ไม่ แต่ ไม้ ไม่ ใหม่”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_th02.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>CER 25.8% · ASR ได้ยิน: “ไม่ ไหม ไม่ ไหม แต่ ไม่ ไหม ไม่ ไหม”</small></div></div><audio controls preload="none" src="audio/t1_audio8_th02.mp3"></audio></div></article><article class="card"><h3>th11 · คำอ่านไม่ตรงรูป</h3><p class="text">สมุทรปราการอยู่ติดกับกรุงเทพมหานคร</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>CER 8.8% · ASR ได้ยิน: “สมุดประการอยู่ติดกับกรุงเทพมหานคร”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_th11.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>CER 8.8% · ASR ได้ยิน: “สมุดประการอยู่ติดกับกรุงเทพมหานคร”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_th11.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>CER 8.8% · ASR ได้ยิน: “สมุดประการอยู่ติดกับกรุงเทพมหานคร”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_th11.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>CER 11.8% · ASR ได้ยิน: “สมมติประการอยู่ติดกับกรุงเทพมหานคร”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_th11.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>CER 17.6% · ASR ได้ยิน: “สมมุติประการอยู่ติดกับกรุงเทพมหานค่ะ”</small></div></div><audio controls preload="none" src="audio/t1_audio8_th11.mp3"></audio></div></article><article class="card"><h3>th17 · ตัวเลข/เวลา/วันที่</h3><p class="text">รถไฟออกจากสถานีเวลา 08.30 น. ทุกวัน</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>CER 0.0% · ASR ได้ยิน: “รถไฟออกจากสถานีเวลา 8.30 น. ทุกวัน”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_th17.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>CER 13.6% · ASR ได้ยิน: “รถไฟออกจากสถานีเวลา 08.30 น.”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_th17.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>CER 20.4% · ASR ได้ยิน: “รถไฟออกจากสถานีเวลา 830 น. ทุกวัน”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_th17.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>CER 22.7% · ASR ได้ยิน: “รถไฟออกจากสถานีเวลา 830 ทุกวัน”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_th17.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>CER 47.7% · ASR ได้ยิน: “รถไฟออกสักไหนเวลาฟ่งพัดยนต์สามชินอนทุกวัน”</small></div></div><audio controls preload="none" src="audio/t1_audio8_th17.mp3"></audio></div></article><article class="card"><h3>th18 · ตัวเลข/เวลา/วันที่</h3><p class="text">งานประชุมจัดขึ้นวันที่ 15 มกราคม 2568</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>CER 0.0% · ASR ได้ยิน: “งานประชุมจัดขึ้นวันที่ 15 มกราคม 2568”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_th18.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>CER 0.0% · ASR ได้ยิน: “งานประชุมจัดขึ้นวันที่ 15 มกราคม 2568”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_th18.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>CER 0.0% · ASR ได้ยิน: “งานประชุมจัดขึ้นวันที่ 15 มกราคม 2568”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_th18.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>CER 0.0% · ASR ได้ยิน: “งานประชุมจัดขึ้นวันที่ 15 มกราคม 2568”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_th18.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>CER 58.2% · ASR ได้ยิน: “งานประชุมจัดขึ้นวันที่ Ishipar Mako Camp ยะเยอมะอีเล็กส์พาส”</small></div></div><audio controls preload="none" src="audio/t1_audio8_th18.mp3"></audio></div></article><article class="card"><h3>th21 · ไทยปนอังกฤษ</h3><p class="text">ช่วยเปิดไฟล์ PDF แล้วส่งลิงก์ให้ผมทาง LINE หน่อย</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>CER 0.0% · ASR ได้ยิน: “ช่วยเปิดไฟล์ PDF แล้วส่งลิงก์ให้ผมทาง Line หน่อย”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_th21.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>CER 0.0% · ASR ได้ยิน: “ช่วยเปิดไฟล์ PDF แล้วส่งลิงก์ให้ผมทาง Line หน่อย”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_th21.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>CER 16.7% · ASR ได้ยิน: “ช่วยเปิดไฟล์พอดีแล้วส่งลิงก์ให้ผมทางรณ่าหน่อย”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_th21.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>CER 20.4% · ASR ได้ยิน: “ช่วยเปิดไฟปีฟแล้ว ส่งลิงก์ให้ผมทางลืนหน่อย”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_th21.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>CER 4.5% · ASR ได้ยิน: “ช่วยเปิดไฟ PDF แล้วส่งลิงก์ให้ผมทาง LINE หน่อย”</small></div></div><audio controls preload="none" src="audio/t1_audio8_th21.mp3"></audio></div></article><article class="card"><h3>th19 · ประโยคยาว/คำถาม</h3><p class="text">แม้ว่าวันนี้อากาศจะร้อนมาก แต่ผู้คนก็ยังออกมาเดินเล่นที่สวนสาธารณะกันอย่างคึกคัก</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>CER 0.0% · ASR ได้ยิน: “แม้ว่าวันนี้อากาศจะร้อนมาก แต่ผู้คนก็ยังออกมาเดินเล่นที่สวนสาธารณะกันอ”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_th19.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>CER 0.0% · ASR ได้ยิน: “แม้ว่าวันนี้อากาศจะร้อนมาก แต่ผู้คนก็ยังออกมาเดินเล่นที่สวนสาธารณะกันอ”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_th19.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>CER 3.8% · ASR ได้ยิน: “แยะ แม้ว่าวันนี้อากาศจะร้อนมาก แต่ผู้คนก็ยังออกมาเดินเล่นที่สวนสาธารณะ”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_th19.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>CER 0.0% · ASR ได้ยิน: “แม้ว่าวันนี้อากาศจะร้อนมาก แต่ผู้คนก็ยังออกมาเดินเล่นที่สวนสาธารณะกันอ”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_th19.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>CER 16.5% · ASR ได้ยิน: “ไม่วันนี้อากาศจะร่อนหมาก แต่ผู้คนก็ยังออกมาเดินเล่นที่สวนศักนากันอย่าง”</small></div></div><audio controls preload="none" src="audio/t1_audio8_th19.mp3"></audio></div></article><article class="card"><h3>en03 · th-hard, th-sound</h3><p class="text">Three thin thieves thought they would thrive.</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>WER 0.0% · ASR ได้ยิน: “three thin thieves thought they would thrive.”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_en03.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>WER 0.0% · ASR ได้ยิน: “three thin thieves thought they would thrive.”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_en03.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>WER 0.0% · ASR ได้ยิน: “Three thin thieves thought they would thrive.”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_en03.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>WER 0.0% · ASR ได้ยิน: “Three thin thieves thought they would thrive.”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_en03.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>WER 0.0% · ASR ได้ยิน: “Three thin thieves thought they would thrive”</small></div></div><audio controls preload="none" src="audio/t1_audio8_en03.mp3"></audio></div></article><article class="card"><h3>en05 · ตัวเลข/เวลา/วันที่</h3><p class="text">The train leaves at 7:45 and costs 12 dollars.</p><div class="row"><div class="lab"><span class="sw" style="background:var(--c-final)"></span>
+      <div>VoxCPM2 + แปลงตัวเลขเป็นคำอ่าน<small>WER 0.0% · ASR ได้ยิน: “The train leaves at 7.45 and costs $12.”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_norm_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-human)"></span>
+      <div>VoxCPM2<small>WER 18.2% · ASR ได้ยิน: “The train leaves at 7.65 and costs $12,000.”</small></div></div><audio controls preload="none" src="audio/t1_voxcpm2_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-before)"></span>
+      <div>F5-TTS-THAI v1<small>WER 72.7% · ASR ได้ยิน: “The train leaves a jet-right C-10 pair and costs Cip Song dollars.”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v1_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--c-general)"></span>
+      <div>F5-TTS-THAI v2 (IPA)<small>WER 36.4% · ASR ได้ยิน: “The trend leaves at $745 and costs $12.”</small></div></div><audio controls preload="none" src="audio/t1_f5th_v2_en05.mp3"></audio></div><div class="row"><div class="lab"><span class="sw" style="background:var(--muted)"></span>
+      <div>Audio8-TTS Realistic Air<small>WER 18.2% · ASR ได้ยิน: “The train leaves at $7.45 and costs $12.00.”</small></div></div><audio controls preload="none" src="audio/t1_audio8_en05.mp3"></audio></div></article>
+<p class="note">ชุดทดสอบ สคริปต์วัดผล และตัวสร้างเสียงของแต่ละโมเดลอยู่ในโฟลเดอร์ <code>eval/</code> ของโปรเจกต์</p><footer>โมเดล: <a href="https://huggingface.co/VIZINTZOR/F5-TTS-THAI">VIZINTZOR/F5-TTS-THAI</a> (ระบุ CC BY 4.0 แต่ฐานคือ <a href="https://huggingface.co/SWivid/F5-TTS">F5-TTS</a> ซึ่งเป็น CC BY-NC 4.0 จึงห้ามใช้เชิงพาณิชย์) ·
+  <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> และ <a href="https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air">Audio8-TTS</a> (Apache-2.0) ·
+  เสียงต้นแบบจาก repo ของโมเดล · เสียงทั้งหมดในหน้านี้สร้างด้วย AI ยกเว้นเสียง "คนจริง" ·
+  <a href="https://github.com/swongsuddee/thai-tts-demo">source</a></footer></main><script>
+  const all = [...document.querySelectorAll('audio')];
+  all.forEach(a => a.addEventListener('play', () => all.forEach(o => o !== a && o.pause())));
+</script></body></html>
