@@ -1,0 +1,1512 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องทดลองช่องเสียง — แบบจำลองช่องปากและลำคอด้วยฟิสิกส์</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#191919; --muted:#666; --line:#e4e2dc; --accent:#257de0; --accent2:#e2622b;
+          --skin:#f3e4da; --tissue:#e7b9ae; --tongue:#d9817c; --lip:#c9645f; --velum:#cf8f86; --air:#ffffff; --airclosed:#ead6cf;
+          --particle:#257de0; --turb:#e2622b; --fold:#b5524c; --live:rgba(25,25,25,.28); --target:#8b8a84;
+          --segV:rgba(37,125,224,.16); --segC:rgba(226,98,43,.16); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121211; --card:#191919; --ink:#efefef; --muted:#9c9c9c; --line:#33322e;
+          --accent:#338ced; --accent2:#ef7a45; --skin:#3a302b; --tissue:#5c3b36; --tongue:#a85a55; --lip:#9c4a46; --velum:#8f5a53;
+          --air:#202020; --airclosed:#2c2523; --particle:#5aa5f5; --turb:#ff8a50; --fold:#d87570; --live:rgba(239,239,239,.3); --target:#8a8a85;
+          --segV:rgba(51,140,237,.22); --segC:rgba(239,122,69,.22); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6;
+         font-family:"Sarabun","Noto Sans Thai","Thonburi",-apple-system,system-ui,sans-serif; }
+  main { max-width:1200px; margin:0 auto; padding:30px 20px 64px; overflow-wrap:anywhere; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:0 0 8px; } h3 { font-size:16px; margin:14px 0 4px; }
+  .sub, .note { color:var(--muted); } .sub { margin:0 0 18px; } .note { font-size:13px; }
+  nav { display:flex; gap:8px; margin:0 0 22px; flex-wrap:wrap; }
+  nav a { text-decoration:none; color:var(--ink); border:1px solid var(--line); background:var(--card); padding:6px 14px; border-radius:999px; }
+  nav a[aria-current] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; min-width:0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap:14px; }
+  canvas { width:100%; height:auto; display:block; }
+  button, select, input[type=text] { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:6px 12px; }
+  button { cursor:pointer; } button:hover { border-color:var(--accent); }
+  button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .keys { display:grid; grid-template-columns:repeat(auto-fill,minmax(62px,1fr)); gap:6px; }
+  .keys button { display:flex; flex-direction:column; align-items:center; padding:6px 4px; line-height:1.2; }
+  .keys button b { font-size:18px; } .keys button small { color:var(--muted); font-size:11px; text-align:center; }
+  .sl { display:grid; grid-template-columns:1fr auto; gap:0 8px; margin:6px 0; font-size:13.5px; }
+  .sl input { grid-column:1 / -1; width:100%; accent-color:var(--accent); }
+  .sl-v { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .grp { border-top:1px solid var(--line); padding-top:6px; margin-top:8px; }
+  .grp > b { font-size:13px; color:var(--muted); font-weight:600; }
+  .read { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin-top:10px; }
+  .read div { border:1px solid var(--line); border-radius:10px; padding:6px 10px; }
+  .read small { display:block; color:var(--muted); font-size:11.5px; } .read span { font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .warm { color:var(--accent2); }
+  input[type=text] { width:100%; font-family:ui-sans-serif,system-ui,-apple-system,"Noto Sans","Segoe UI",sans-serif; font-size:16px; }
+  select { max-width:100%; font-family:ui-sans-serif,system-ui,-apple-system,"Noto Sans Thai",sans-serif; }
+  .err { color:var(--accent2); font-size:13px; min-height:18px; }
+  details { border-top:1px solid var(--line); padding:8px 0; } details:first-of-type { border-top:0; }
+  summary { cursor:pointer; font-weight:600; font-size:16px; }
+  details p, details li { font-size:15px; } ul, ol { padding-left:22px; margin:6px 0; } li { margin:3px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; } th { color:var(--muted); font-size:12px; font-weight:600; }
+  .scroll { overflow-x:auto; }
+  code { font-size:13px; background:rgba(127,127,127,.12); padding:1px 5px; border-radius:4px; }
+  .eq { font-family:"Sarabun",serif; background:rgba(127,127,127,.08); border-radius:8px; padding:6px 10px; display:inline-block; margin:2px 0; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:4px; }
+  .legend i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:4px; border-radius:2px; }
+  footer { color:var(--muted); font-size:13px; margin-top:26px; } a { color:var(--accent); }
+  @media (max-width:880px) { .grid { grid-template-columns:1fr; } }
+</style></head>
+<body><main>
+<nav><a href="index.html">ฟังเสียง</a><a href="results.html">ผลการจูนเสียง</a><a href="models.html">เทียบโมเดล</a><a href="vocaltract.html" aria-current="page">ช่องเสียงจำลอง</a></nav>
+<h1>ห้องทดลองช่องเสียง</h1>
+<p class="sub">แบบจำลองช่องปาก ลำคอ และโพรงจมูก ที่สร้างเสียงจากฟิสิกส์จริง ได้แก่ ลมจากปอด → เส้นเสียง → คลื่นเสียงในท่อ 44 ท่อน → ริมฝีปากและจมูก
+ลองขยับลิ้น ริมฝีปาก หรือเส้นเสียง แล้วดูว่าสเปกตรัม ความดัน และการไหลของลมเปลี่ยนอย่างไร หรือพิมพ์คำไทยเป็น IPA ให้มันพูด</p>
+
+<div class="bar">
+  <button id="audioBtn">🔇 เปิดเสียง</button>
+  <button id="sustainBtn">▶ เปล่งเสียงค้าง</button>
+  <label>ความยาวช่องเสียง
+    <select id="tractLen"><option value="17.5" selected>17.5 cm (ผู้ชายโดยเฉลี่ย)</option><option value="15">15 cm (ผู้หญิงโดยเฉลี่ย)</option><option value="12.5">12.5 cm (เด็ก)</option></select></label>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>ภาพตัดขวางกลางศีรษะ</h2>
+    <canvas id="sag"></canvas>
+    <div class="legend"><span><i style="background:var(--particle)"></i>อนุภาคลม (เร็วขึ้นตรงช่องแคบ)</span><span><i style="background:var(--turb)"></i>ลมปั่นป่วน → เสียงซ่า</span><span><i style="background:rgba(214,69,65,.5)"></i>ความดันในช่องปากสูง</span></div>
+    <div class="read">
+      <div><small>ความดันในช่องปาก</small><span id="r_po">–</span> cmH₂O</div>
+      <div><small>อัตราลมออก</small><span id="r_u">–</span> L/s</div>
+      <div><small>Reynolds ที่จุดตีบ (วิกฤต ≈ 1800)</small><span id="r_re">–</span></div>
+      <div><small>สภาพลม</small><span id="r_turb">–</span></div>
+      <div><small>Reynolds ที่กล่องเสียง</small><span id="r_reg">–</span></div>
+      <div><small>เส้นเสียง</small><span id="r_voice">–</span></div>
+      <div><small>พื้นที่จุดตีบแคบสุด</small><span id="r_ca">–</span> cm²</div>
+      <div><small>F1 / F2 / F3 (Hz)</small><span id="r_f">–</span></div>
+      <div><small>กำลังเปล่ง</small><span id="r_seg">–</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>ท่าทางของอวัยวะออกเสียง</h2>
+    <div class="note">สระไทย (กดแล้วเปล่งเสียงค้าง)</div>
+    <div class="keys" id="vowelBtns"></div>
+    <div class="note" style="margin-top:8px">ค้างท่าพยัญชนะ (ดูความดัน การไหล และ Reynolds)</div>
+    <div class="keys" id="consBtns"></div>
+    <div class="grp" id="g_tongue"><b>ตัวลิ้น (แบบจำลอง Stevens–House)</b></div>
+    <div class="grp" id="g_lips"><b>ริมฝีปาก</b></div>
+    <div class="grp" id="g_cons"><b>การตีบของพยัญชนะ และเพดานอ่อน</b></div>
+    <div class="grp" id="g_glottis"><b>เส้นเสียงและลมจากปอด</b></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>พื้นที่หน้าตัดตามแนวท่อ A(x)</h2>
+    <canvas id="area"></canvas>
+    <h2 style="margin-top:12px">สเปกตรัม</h2>
+    <canvas id="spec"></canvas>
+    <div class="legend"><span><i style="background:var(--accent)"></i>ฟังก์ชันถ่ายโอนของท่อ (คำนวณด้วย chain matrix)</span><span><i style="background:var(--live)"></i>เสียงที่ออกลำโพงตอนนี้ (FFT)</span></div>
+  </div>
+  <div class="card">
+    <h2>แผนภาพสระ F1–F2 และการปรับหาท่าทางอัตโนมัติ</h2>
+    <canvas id="fchart"></canvas>
+    <div class="bar"><select id="atVowel"></select><button id="atBtn">🎯 ให้เครื่องหาท่าลิ้นเอง</button></div>
+    <div class="note">กดจุดสระบนแผนภาพ หรือเลือกแล้วกดปุ่ม เครื่องจะเริ่มจากท่า "เออ" แล้วใช้ Nelder–Mead ขยับตำแหน่งลิ้น ความแคบ ความนูน และริมฝีปาก
+      จนกว่า formant จะใกล้เป้า วิธีนี้เรียกว่า <i>articulatory inversion</i> คือการถอยกลับจากเสียงไปหาท่าทาง เส้นสีส้มคือทางที่มันค้นหา</div>
+    <div class="note" id="atInfo" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>ให้แบบจำลองพูด: IPA → ท่าทาง → เสียง</h2>
+  <div class="bar"><select id="seqPreset"></select></div>
+  <input type="text" id="seqText" spellcheck="false" aria-label="ข้อความ IPA">
+  <div class="err" id="seqErr"></div>
+  <div class="bar">
+    <button id="playBtn" class="on">▶ พูด</button>
+    <label>ความเร็ว <input type="range" id="seqRate" min="0.5" max="1.6" step="0.05" value="1"> <span id="v_rate">1.00×</span></label>
+    <label>F0 ฐาน <input type="range" id="seqF0" min="80" max="260" step="1" value="120"> <span id="v_f0b">120 Hz</span></label>
+    <button id="wavBtn">⬇ บันทึก WAV</button>
+  </div>
+  <canvas id="timeline"></canvas>
+  <div class="legend"><span><i style="background:var(--target)"></i>เส้นวรรณยุกต์ตามแผน</span><span><i style="background:var(--accent)"></i>F0 ที่เส้นเสียงจำลองสั่นจริง (มีช่วงหายตอนพยัญชนะไม่ก้อง)</span></div>
+  <p class="note">รูปแบบ: แยกพยางค์ด้วยจุดหรือเว้นวรรค ใส่เลขวรรณยุกต์ท้ายพยางค์ (0 สามัญ · 1 เอก · 2 โท · 3 ตรี · 4 จัตวา) และใช้ <code>ː</code> หรือพิมพ์สระซ้ำ (<code>aa</code>) สำหรับสระยาว ·
+    พยัญชนะที่ใช้ได้: <code>p pʰ b t tʰ d k kʰ ʔ tɕ tɕʰ m n ŋ f s h l r w j</code> (พิมพ์ <code>ph th kh ch c ng</code> ก็ได้) ·
+    สระ: <code>i e ɛ ɨ ɤ a u o ɔ</code> รวมถึงสระประสม <code>ia ɨa ua</code></p>
+</div>
+
+<div class="card">
+  <h2>ผลทดสอบแบบจำลอง (วัดจากเสียงที่มันสร้าง ไม่ได้ใช้หูตัดสิน)</h2>
+  <div class="scroll"><table>
+    <tr><th>การทดสอบ</th><th>ค่าอ้างอิง</th><th>แบบจำลอง</th><th>หมายเหตุ</th></tr>
+    <tr><td>ท่อตรง 17.5 cm (F1/F2/F3)</td><td>500 / 1500 / 2500 Hz</td><td>512 / 1481 / 2496 Hz</td><td style="text-align:left">ตรงกับทฤษฎี c/4L ต่างกันเพราะ end correction ที่ปาก</td></tr>
+    <tr><td>สองวิธีคำนวณต้องให้ผลตรงกัน</td><td>chain matrix (โดเมนความถี่)</td><td>ท่อ Kelly–Lochbaum (โดเมนเวลา)</td><td style="text-align:left">ทุกสระต่างกัน ≤ 2% (หลังใส่ตัวกรองการแผ่รังสีที่ปาก)</td></tr>
+    <tr><td>VOT บ / ป / พ</td><td>−97 / 6 / 64 ms</td><td>เสียงก้องตลอดช่วงปิด / 5 / 78 ms</td><td style="text-align:left">ค่าอ้างอิงภาษาไทยของ Lisker &amp; Abramson (1964) ค่าในแบบจำลองเกิดจากความดันลม ไม่ได้กำหนดเวลาโดยตรง</td></tr>
+    <tr><td>VOT ด / ต / ท</td><td>−78 / 9 / 65 ms</td><td>เสียงก้องตลอดช่วงปิด / 5 / 79 ms</td><td></td></tr>
+    <tr><td>VOT ก / ข</td><td>25 / 100 ms</td><td>6 / 84 ms</td><td style="text-align:left">ก ยังสั้นไป เพราะของจริงลมที่ออกจากเพดานอ่อนปล่อยช้ากว่า</td></tr>
+    <tr><td>เส้นวรรณยุกต์ 5 เสียง</td><td>เป้า 5 จุด/เสียง</td><td>คลาดเฉลี่ย 0.28 เซมิโทน</td><td style="text-align:left">วัดด้วย pYIN จากเสียงที่สังเคราะห์</td></tr>
+    <tr><td>เสียงซ่า ส / ฟ / ห (centroid)</td><td>ส สูงสุด, ฟ แบน, ห ต่ำ</td><td>5.1 k / 2.0 k / 1.6 kHz</td><td style="text-align:left">เรียงถูก เกิดจาก Reynolds และขนาดโพรงหน้าจุดตีบ</td></tr>
+    <tr><td>สระ (F2 ที่วัดได้เทียบที่ท่อทำนาย)</td><td>–</td><td>ต่างกันเฉลี่ย 1.7%</td><td style="text-align:left">F1 จาก LPC ต่ำกว่าค่าทำนาย ~9% (LPC มี bias เมื่อ F0 สูง)</td></tr>
+    <tr><td>สระหน้า เอ/แอ เทียบค่าวิจัย</td><td>F2 2100 / 1850</td><td>1857 / 1577</td><td style="text-align:left">ข้อจำกัดของแบบจำลองลิ้น 3–5 พารามิเตอร์</td></tr>
+    <tr><td>ASR ภาษาไทยฟังเสียงที่สังเคราะห์</td><td>–</td><td>"สวัสดี" ✓ "ข้าว" ✓</td><td style="text-align:left">"ขอบคุณ" ✗ ส่วน "นา" 5 วรรณยุกต์ถูกถอดเป็น "นา" ทั้งหมด (ASR ไม่แยกวรรณยุกต์ในคำโดด)</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>ทฤษฎีเบื้องหลัง</h2>
+  <details open><summary>1. ทำไมดูแค่กราฟคลื่นหรือสเปกตรัมอย่างเดียวไม่พอ</summary>
+    <p>กราฟคลื่นและสเปกตรัมคือ <b>ผลลัพธ์</b> ปลายทาง เสียงที่สเปกตรัมคล้ายกันอาจมาจากท่าทางที่ต่างกันมาก (ปัญหา many-to-one) และสเปกตรัมไม่ได้บอกว่าเสียงไหน <i>เป็นไปได้ทางกายภาพ</i>
+    เมื่อมีแบบจำลองช่องเสียง เราจะค้นหาเสียงใน <b>ปริภูมิท่าทาง</b> ซึ่งมีมิติน้อยกว่าและมีข้อจำกัดจริง เช่น ลิ้นเคลื่อนได้เร็วแค่ไหน หรือปิดปากต้องใช้เวลา ปรากฏการณ์อย่างการกลมกลืนเสียง (coarticulation)
+    การไม่ก้องของ บ เมื่อไม่ขยายช่องปาก หรือเสียงซ่าตอนปล่อย ป จึงเกิดขึ้นเองจากฟิสิกส์ ไม่ต้องเขียนกฎเพิ่ม</p>
+    <p>ที่ถามมาว่า "ตอนนี้เรียนโดย map คำไปหาเสียง IPA ใช่ไหม" ใช่ครับ ขั้นตอนเต็มคือ
+    <b>ข้อความ → IPA (G2P, งาน T2) → ท่าทาง (gestural score) → ฟิสิกส์ → เสียง</b>
+    โมเดล AI อย่าง VoxCPM ข้ามขั้นท่าทางและเรียนรู้จากข้อมูลโดยตรง ส่วนแบบจำลองนี้ทำขั้นท่าทางให้มองเห็นและวัดได้</p>
+  </details>
+  <details><summary>2. แหล่งเสียง–ตัวกรอง (source–filter, Fant 1960)</summary>
+    <p>เสียงพูด = แหล่งเสียง × ตัวกรองของช่องเสียง × การแผ่รังสีที่ปาก แหล่งเสียงมีสองแบบ</p>
+    <ul><li><b>เส้นเสียงสั่น</b> เป็นพัลส์อากาศเป็นจังหวะที่ความถี่ F0 ซึ่งให้ทั้งระดับเสียงและวรรณยุกต์ แบบจำลองนี้ใช้พัลส์ Rosenberg</li>
+    <li><b>ลมปั่นป่วน</b> เกิดที่ช่องแคบ (ส ฟ ช) หรือที่กล่องเสียง (ห และลมหายใจหลัง พ ท ข)</li></ul>
+    <p>ตัวกรองคือเรโซแนนซ์ของท่อ ยอดของมันเรียกว่า formant (F1, F2, F3) ซึ่งบอกว่าเป็นสระอะไร การแผ่รังสีที่ปากเพิ่มความถี่สูงราว +6 dB ต่ออ็อกเทฟ</p>
+  </details>
+  <details><summary>3. ท่อเรโซแนนซ์และกฎการขยับ formant</summary>
+    <p>ท่อตรงยาว L ที่ปลายหนึ่งปิด (กล่องเสียง) อีกปลายเปิด (ปาก) สั่นที่ <span class="eq">Fₙ = (2n−1)·c / 4L</span> เมื่อ L = 17.5 cm จะได้ 500, 1500, 2500 Hz ซึ่งคือสระ "เออ"</p>
+    <ul><li><b>perturbation theory</b>: ถ้าบีบท่อใกล้จุดที่ความเร็วอากาศของโหมดใดสูงสุด ความถี่ของโหมดนั้นจะลดลง ถ้าบีบใกล้จุดที่ความดันสูงสุด ความถี่จะสูงขึ้น</li>
+    <li>ผลคือ <b>F1 ผกผันกับความสูงของลิ้น</b> (อี อู F1 ต่ำ, อา F1 สูง) <b>F2 ตามความหน้า-หลังของลิ้น</b> (อี F2 สูง, อู F2 ต่ำ) และ <b>การห่อปาก</b> ทำให้ F2/F3 ต่ำลงเพราะท่อยาวขึ้นและปลายแคบลง</li>
+    <li>อือ (ɨ) กับ อู (u) ลิ้นอยู่ตำแหน่งใกล้กัน ต่างกันที่การห่อปาก ลองกดสลับดู F2 จะกระโดด ~700 Hz</li>
+    <li>ช่องเสียงที่ยาวขึ้น ทุก formant ลดลงตามสัดส่วน 17.5/L เสียงผู้หญิงและเด็กจึงมี formant สูงกว่าแม้ท่าทางเหมือนกัน (ลองเปลี่ยนความยาวที่ด้านบน)</li></ul>
+  </details>
+  <details><summary>4. อากาศพลศาสตร์: ความดัน การไหล และ Reynolds number</summary>
+    <ul><li>อัตราไหลผ่านช่องแคบตามหลัก Bernoulli: <span class="eq">U = A·√(2ΔP/ρ)</span> ช่องแคบ 2 ช่องต่ออนุกรม (กล่องเสียงกับจุดตีบในปาก) แบ่งความดันกันตามสัดส่วน A²</li>
+    <li>ความดันในช่องปากตามสมการ <span class="eq">C·dPₒ/dt = U<sub>glottis</sub> − U<sub>out</sub> − dV/dt</span> โดย C ≈ 1 cm³/cmH₂O คือความยืดหยุ่นของผนัง ตอนปิดปาก (ป) ความดันจะพุ่งเท่าความดันปอดภายในราว 20 ms</li>
+    <li><b>ข้อจำกัดของการก้อง</b>: เส้นเสียงสั่นได้เมื่อความดันคร่อมกล่องเสียงสูงกว่าราว 2–3 cmH₂O ตอนปิดปาก ความดันในปากไล่ทันปอด เสียงจึงดับ
+    ภาษาไทยมี บ ด ที่ก้องตลอดช่วงปิด ผู้พูดต้อง <b>ขยายช่องปาก</b> (ลดกล่องเสียง ป่องแก้ม ที่ dV/dt) ลองกดปุ่ม "b" เทียบกับ "p" (Ohala 1983)</li>
+    <li>ลมปั่นป่วนเมื่อ <span class="eq">Re = v·D/ν</span> เกินราว 1800 แหล่งเสียงซ่ามีขนาด ∝ (Re² − Re<sub>c</sub>²) (Flanagan; Stevens 1971) และความถี่ตัดขึ้นกับ v/D (Strouhal) ช่องยิ่งแคบและลมยิ่งเร็ว เสียงซ่ายิ่งแหลม</li>
+    <li>สเปกตรัมของเสียงซ่าถูกกรองโดย <b>โพรงด้านหน้าจุดตีบ</b> ส มีโพรงหน้าสั้นจึงแหลม ช (ɕ) โพรงยาวกว่าจึงทุ้มกว่า ฟ ไม่มีโพรงหน้าจึงแบนและเบา</li></ul>
+  </details>
+  <details><summary>5. พยัญชนะไทย: ฐาน วิธีการ และ VOT 3 ทาง</summary>
+    <p>พยัญชนะกำหนดด้วย 3 อย่าง</p>
+    <ul><li><b>ฐานกรณ์</b> (ที่ตีบ) ได้แก่ ริมฝีปาก ปุ่มเหงือก หลังปุ่มเหงือก เพดานแข็ง เพดานอ่อน และเส้นเสียง</li>
+    <li><b>วิธีการ</b> ได้แก่ ปิดสนิท เสียดแทรก นาสิก (เปิดเพดานอ่อน) และเปิดกว้าง</li>
+    <li><b>การทำงานของเส้นเสียง</b></li></ul>
+    <p>ภาษาไทยแยก บ/ป/พ ด้วยเวลาเริ่มสั่นของเส้นเสียงเทียบกับการปล่อยลม (VOT)</p>
+    <ul><li><b>บ</b>: ก้องก่อนปล่อย (VOT ติดลบ)</li><li><b>ป</b>: เริ่มสั่นแทบทันที</li><li><b>พ</b>: เส้นเสียงกางกว้างตอนปล่อย ลมไหลออกเป็นเสียง ห สั้น ๆ ก่อนเริ่มสั่น (VOT +60–100 ms)</li></ul>
+    <p>ในแบบจำลองนี้ไม่มีการตั้งค่า VOT เลย มีแค่จังหวะการกางเส้นเสียง ส่วน VOT ที่วัดได้เกิดจากความดันลม</p>
+    <p>ตัวสะกด ป ต ก ในภาษาไทย <b>ไม่ปล่อยลม</b> (p̚ t̚ k̚) และมักบีบเส้นเสียงร่วม แบบจำลองจึงปิดปากพร้อมกับปิดเส้นเสียง</p>
+  </details>
+  <details><summary>6. วรรณยุกต์ ความยาวสระ และจังหวะ</summary>
+    <ul><li>F0 คืออัตราการสั่นของเส้นเสียง ควบคุมหลักโดยความตึงของเส้นเสียง (กล้ามเนื้อ cricothyroid) และรองลงมาคือความดันปอด
+    วรรณยุกต์ไทยคือ <b>รูปทรงของ F0 ตลอดช่วงสระ+ตัวสะกด</b> ได้แก่ สามัญ (ระดับกลาง ลดลงเล็กน้อย) เอก (ต่ำลง) โท (ขึ้นแล้วตก) ตรี (สูงขึ้น) จัตวา (ตกแล้วขึ้น)</li>
+    <li>F0 เปลี่ยนเร็วได้จำกัด (Xu &amp; Sun 2002) วรรณยุกต์จึงถูกพยางค์ก่อนหน้าดึง (carryover) ซึ่งแบบจำลองนี้ทำด้วยระบบ 2nd-order แบบเดียวกับ articulator อื่น
+    แนวคิดนี้ตรงกับโมเดล Target Approximation (Xu 2005)</li>
+    <li><b>ความยาวสระเป็นหน่วยเสียง</b> ในภาษาไทย (เขา vs ข้าว, ปะ vs ป้า) สระยาวยาวราว 1.8–2.2 เท่าของสระสั้น ทั้งนี้เป็นจังหวะที่ ASR อาจไม่ลงโทษ แต่คนฟังรู้ทันที</li>
+    <li>พยางค์สุดท้ายของวลียาวขึ้น (final lengthening) แบบจำลองนี้ยืด 15%</li></ul>
+  </details>
+  <details><summary>7. ข้อจำกัดของแบบจำลองนี้ (ส่วนที่ยังขาด)</summary>
+    <ul><li><b>คลื่นระนาบ 1 มิติ</b> แม่นถึงราว 4–5 kHz เหนือจากนั้นมีโหมดตามขวางที่ต้องใช้ 3 มิติ</li>
+    <li><b>ไม่มีช่องข้างลิ้น</b> ล (lateral) จึงเป็นค่าประมาณ ร ควรเป็นการรัวจริง (ปลายลิ้นสั่นเองจากแรง Bernoulli) แต่ที่นี่ใช้การแตะครั้งเดียว</li>
+    <li><b>เส้นเสียงไม่ได้สั่นเองตามฟิสิกส์</b> ใช้รูปพัลส์สำเร็จรูป แบบเต็มคือ two-mass model (Ishizaka &amp; Flanagan 1972) ที่ F0 คุณภาพเสียง (เสียงแหบ เสียงลม) และเกณฑ์การสั่นเกิดจากแรง</li>
+    <li><b>ผนังไม่สั่น</b> ของจริงผนังนิ่มทำให้ F1 ตอนปิดปากไม่ต่ำกว่า ~180 Hz และเพิ่ม bandwidth</li>
+    <li><b>แบบจำลองลิ้นหยาบ</b> (Stevens–House 3–5 พารามิเตอร์) สระหน้า เอ/แอ จึง F2 ต่ำไป 12–15% ของจริงควรใช้รูปทรงจาก MRI (เช่น Story 1996) หรือแบบจำลองลิ้นหลายจุด</li>
+    <li><b>ค่าเป้าสระและวรรณยุกต์เป็นค่าประมาณจากงานวิจัย</b> ไม่ใช่เสียงของคุณ ควรวัดจากเสียงที่อัดไว้แล้วแทนค่า</li>
+    <li>ขนาดเสียงซ่าเป็นสูตรกึ่งเชิงประจักษ์ที่ปรับค่าคงที่ให้เรียงถูก ยังไม่ได้แก้สมการ Navier–Stokes</li></ul>
+  </details>
+  <details><summary>8. เรื่อง Blender และการจำลองลมจริงแบบ 3 มิติ</summary>
+    <p>Blender มีระบบจำลองของไหล (Mantaflow) แต่ออกแบบมาเพื่อ <b>ภาพ</b> (ควัน น้ำ) ไม่ได้ให้คลื่นความดันระดับเสียงที่ 20 kHz และไม่มีอะคูสติก
+    งานวิจัยที่จำลองลมพูดแบบ 3 มิติจริงใช้ CFD/FEM เฉพาะทาง และใช้เวลาหลายชั่วโมงถึงหลายวันต่อเสียงไม่กี่ร้อยมิลลิวินาที
+    ตัวอย่างคือ FEM 3 มิติของสระ (Arnela &amp; Guasch) และ LES ของเสียง ส (Schickhofer &amp; Mihaescu) ซึ่งช้าเกินกว่าจะใช้ปรับจูนแบบโต้ตอบ</p>
+    <p>ทางที่ใช้กันในงานวิจัยการออกเสียงคือแบบที่หน้านี้ทำ ใช้ท่อ 1 มิติสำหรับอะคูสติก (เร็ว ตรวจสอบได้) และใช้ 3 มิติ/MRI เพื่อหารูปทรงพื้นที่หน้าตัด
+    Blender จะมีประโยชน์ในฐานะ <b>ภาพ 3 มิติ</b> ที่ขับด้วยพารามิเตอร์ชุดเดียวกับหน้านี้ (เช่น ส่งออกแอนิเมชันลิ้นและริมฝีปาก) แต่ไม่ได้ทำให้เสียงแม่นขึ้น</p>
+  </details>
+  <details><summary>9. คำแนะนำต่อยอด (เชื่อมกับงาน TTS)</summary>
+    <ol><li><b>วัดเป้าจากเสียงของคุณเอง</b> ได้แก่ formant ของสระ 9 ตัว VOT และเส้น F0 ของ 5 วรรณยุกต์ จากไฟล์ใน <code>my_voice/</code> (เก็บในเครื่องเท่านั้น) แล้วใช้แทนค่าวิจัยในหน้านี้</li>
+    <li><b>เพิ่มตัววัดเชิงการออกเสียงในชุดทดสอบ TTS</b> ได้แก่ VOT ของ บ/ป/พ ความยาวสระสั้น-ยาว เส้นวรรณยุกต์ (DTW เทียบเสียงคน) และระยะ formant ต่อหน่วยเสียง
+    ตัววัดพวกนี้จับข้อผิดพลาดที่ CER มองไม่เห็น เช่น ถอดความถูกแต่วรรณยุกต์หรือความยาวสระผิด</li>
+    <li><b>ใช้แบบจำลองนี้สร้างชุดเสียงคู่เทียบ</b> (minimal pairs) ที่ควบคุมได้ทีละตัวแปร เช่น VOT 0→100 ms หรือ F0 ตรี↔โท แล้วดูว่า ASR หรือคนฟังเริ่มแยกได้ที่จุดไหน</li>
+    <li>ถ้าต้องการความแม่นระดับวิจัย ใช้ <b>VocalTractLab</b> (Birkholz, TU Dresden) ซึ่งมีรูปทรงช่องเสียง 3 มิติจาก MRI เส้นเสียงแบบ self-oscillating และ gestural score พร้อม API
+    เป็นโอเพ่นซอร์ส แต่ควรตรวจสัญญาอนุญาตก่อนใช้เชิงพาณิชย์</li>
+    <li><b>เปียโนพูดได้ (T3)</b>: engine นี้สร้างพยางค์ที่ F0 ตรงตามโน้ตได้ทันที ข้อควรคิดคือทำนองกับวรรณยุกต์ชนกัน เพลงไทยดั้งเดิมแต่งให้ทำนองเดินตามวรรณยุกต์</li>
+    <li>ระยะยาว: ทำแบบจำลองให้หาอนุพันธ์ได้ (differentiable) เพื่อให้ inversion ใช้ gradient แทน Nelder–Mead และใช้เป็นตัวช่วย (prior) ให้ TTS เรียนจังหวะที่สมเหตุสมผลทางกายภาพ</li></ol>
+  </details>
+  <details><summary>เอกสารอ้างอิง</summary>
+    <ul class="note">
+      <li>Fant, G. (1960). <i>Acoustic Theory of Speech Production.</i></li>
+      <li>Stevens, K. N. &amp; House, A. S. (1955). Development of a quantitative description of vowel articulation. <i>JASA</i> 27.</li>
+      <li>Kelly, J. L. &amp; Lochbaum, C. C. (1962). Speech synthesis. <i>Proc. 4th ICA.</i></li>
+      <li>Flanagan, J. L. (1972). <i>Speech Analysis, Synthesis and Perception</i> (2nd ed.).</li>
+      <li>Stevens, K. N. (1971). Airflow and turbulence noise for fricative and stop consonants. <i>JASA</i> 50; (1998) <i>Acoustic Phonetics.</i></li>
+      <li>Lisker, L. &amp; Abramson, A. S. (1964). A cross-language study of voicing in initial stops. <i>Word</i> 20.</li>
+      <li>Abramson, A. S. (1962). <i>The Vowels and Tones of Standard Thai.</i>; Tingsabadh, K. &amp; Abramson, A. S. (1993). Thai. <i>JIPA</i> 23.</li>
+      <li>Ohala, J. J. (1983). The origin of sound patterns in vocal tract constraints.</li>
+      <li>Browman, C. &amp; Goldstein, L. (1992). Articulatory phonology; Saltzman, E. &amp; Munhall, K. (1989). Task dynamics.</li>
+      <li>Xu, Y. &amp; Sun, X. (2002). Maximum speed of pitch change. <i>JASA</i> 111; Xu, Y. (2005). Speech melody as articulatorily implemented communicative functions.</li>
+      <li>Ishizaka, K. &amp; Flanagan, J. L. (1972). Synthesis of voiced sounds from a two-mass model of the vocal cords.</li>
+      <li>Story, B. H., Titze, I. R. &amp; Hoffman, E. A. (1996). Vocal tract area functions from MRI. <i>JASA</i> 100.</li>
+      <li>Birkholz, P. — VocalTractLab (vocaltractlab.de).</li>
+    </ul>
+  </details>
+</div>
+
+<footer>แบบจำลองเขียนใหม่ทั้งหมดสำหรับโปรเจกต์นี้ (JavaScript ไม่ใช้ไลบรารีภายนอก) · เสียงทั้งหมดสร้างจากฟิสิกส์ของแบบจำลอง ไม่ใช่เสียงคนหรือ AI ·
+  ค่าเป้าสระและวรรณยุกต์เป็นค่าประมาณจากงานวิจัยที่อ้างถึง · <a href="https://github.com/swongsuddee/thai-tts-demo">source</a></footer>
+</main>
+<script>/* vt-core.js — แบบจำลองช่องเสียง (articulatory vocal tract) + ฟิสิกส์ลมและคลื่นเสียง
+ * ใช้ร่วมกันทั้งในเบราว์เซอร์ (window.VT) และ node (require)
+ *
+ * ชั้นของแบบจำลอง
+ *  1) ท่าทาง (articulatory params) → ฟังก์ชันพื้นที่หน้าตัด A(x)   [Stevens & House 1955 + gesture แบบ task dynamics]
+ *  2) อากาศพลศาสตร์ (quasi-steady): Bernoulli ที่กล่องเสียงและจุดตีบ + ความจุผนังช่องปาก → ความดันในปาก Po(t)
+ *     Reynolds number ที่จุดตีบ → แหล่งเสียงซ่า (turbulence) ตามสูตร Flanagan/Stevens  k(Re² − Re_c²)
+ *  3) อะคูสติก: ท่อ Kelly–Lochbaum (คลื่นเดินหน้า/ถอยหลัง) + แขนงโพรงจมูก (junction 3 ทาง)
+ *  4) โดเมนความถี่: chain matrix ของท่อที่มีการสูญเสีย → transfer function, หาค่า formant แบบ deterministic
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.VT = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---- ค่าคงที่ทางฟิสิกส์ ----
+  const C = 35000;            // ความเร็วเสียงในอากาศอุ่นชื้น (cm/s) ≈ 350 m/s
+  const RHO_CGS = 0.00114;    // ความหนาแน่นอากาศ (g/cm^3)
+  const RHOC = RHO_CGS * C;   // impedance จำเพาะ ρc (cgs)
+  const RHO = 1.14;           // kg/m^3
+  const MU = 1.86e-5;         // ความหนืด Pa·s
+  const NU = MU / RHO;        // ความหนืดจลน์ m^2/s
+  const CMH2O = 98.0665;      // 1 cmH2O = 98 Pa
+  const RE_CRIT = 1800;       // Reynolds วิกฤต (Stevens 1971/1998)
+  const L_REF = 17.5;         // ความยาวช่องเสียงผู้ชายโดยเฉลี่ย (cm)
+  const C_WALL = 1.0e-8;      // ความจุ (compliance) ผนังช่องปาก m^3/Pa  (≈ 1 cm^3/cmH2O)
+
+  const PLACES = { alv: 0.855, postalv: 0.815, pal: 0.79, vel: 0.68, uvu: 0.58 };
+  const OFF = 6;              // ค่า "ไม่ตีบ" ของ gesture ปลายลิ้น/โคนลิ้น (cm^2)
+
+  const DEFAULTS = {
+    xc: 9.5, rc: 0.75, kc: 0.025, lipA: 3.0, lipL: 1.0,     // ตัวลิ้น (Stevens–House) + ริมฝีปาก
+    tipA: OFF, tipX: PLACES.alv, dorA: OFF, dorX: PLACES.vel,
+    An: 0,                                      // ช่องเพดานอ่อน → จมูก (cm^2)
+    Agab: 0.03,                                 // การกางเส้นเสียง (cm^2): ~0 = ชิด/สั่นได้, 0.3 = ลมผ่าน (ห)
+    gstop: 0,                                   // บีบปิดเส้นเสียง (ʔ)
+    f0: 120, Ps: 8,                             // ความถี่มูลฐาน (Hz), ความดันปอด (cmH2O)
+    vdot: 0, Cmul: 1                            // การขยายช่องปากแบบ active (cm^3/s), ตัวคูณ compliance
+  };
+  // ความเร็วของแต่ละ articulator (rad/s) สำหรับระบบ 2nd-order critically damped (task dynamics)
+  const OMEGA = {
+    xc: 70, rc: 70, kc: 70, lipA: 140, lipL: 90, tipA: 160, tipX: 80, dorA: 130, dorX: 80,
+    An: 90, Agab: 110, gstop: 200, f0: 150, Ps: 150, vdot: 150, Cmul: 150
+  };
+  const KEYS = Object.keys(DEFAULTS);
+
+  const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+
+  // ---------------------------------------------------------------- 1) area function
+  function gest(x, xg, a, s) {
+    const d = Math.max(0, Math.abs(x - xg) - 0.25 * s);
+    return Math.max(0, a) + 4 * d * d;
+  }
+  function areaFunction(p, N, L, out) {
+    out = out || new Float64Array(N);
+    const s = L / L_REF, dx = L / N;
+    const nLip = clamp(Math.round((p.lipL * s) / dx), 1, 6);
+    const rc = clamp(p.rc, 0.05, 1.15);
+    for (let i = 0; i < N; i++) {
+      const x = (i + 0.5) * dx, xr = x / s;
+      let A;
+      if (xr < 1.8) A = 1.1;                      // ท่อกล่องเสียง (epilarynx)
+      else {
+        const d = xr - p.xc;
+        let r = rc + (p.kc || 0.025) * (1.2 - rc) * d * d;  // Stevens & House (1955); kc = ความโค้ง/การนูนของลิ้น
+        if (r > 1.8) r = 1.8;
+        A = Math.PI * r * r;
+      }
+      if (i >= N - nLip) A = p.lipA;
+      if (p.tipA < OFF - 0.05) A = Math.min(A, gest(x, p.tipX * L, p.tipA, s));
+      if (p.dorA < OFF - 0.05) A = Math.min(A, gest(x, p.dorX * L, p.dorA, s));
+      out[i] = A > 0 ? A : 0;
+    }
+    return out;
+  }
+  function velumIndex(N) { return Math.round(N * 0.42); }
+  function nasalProfile(NN) {
+    const a = new Float64Array(NN);
+    for (let j = 0; j < NN; j++) {
+      const s = j / (NN - 1);
+      a[j] = s > 0.88 ? 0.75 : 0.9 + 2.3 * Math.pow(Math.sin(Math.PI * Math.min(1, s * 1.15)), 0.8);
+    }
+    return a;
+  }
+  // จุดตีบแคบสุดในช่องปาก (ไม่รวมกล่องเสียง) → [ดัชนีปลายน้ำของจุดตีบ, พื้นที่]
+  function constriction(A, N, L) {
+    const i0 = Math.ceil((2.0 / L) * N);
+    let m = Infinity;
+    for (let i = i0; i < N; i++) if (A[i] < m) m = A[i];
+    let last = i0;
+    for (let i = i0; i < N; i++) if (A[i] <= m * 1.05 + 1e-4) last = i;
+    return { idx: last, area: m };
+  }
+
+  // ตัวกรองการสะท้อนที่ปลายเปิด จาก impedance การแผ่รังสีของลูกสูบ (R ขนาน L, Flanagan 1972)
+  // ผ่าน bilinear transform: ต่ำ → −1 (ปลายเปิด + end correction), สูง → (r−1)/(r+1) (แผ่ออกมากขึ้น)
+  function radReflCoefs(A, fs, out) {
+    const a = Math.sqrt(Math.max(A, 0.05) / Math.PI), tau = (8 * a) / (3 * Math.PI * C), r = 128 / (9 * Math.PI * Math.PI);
+    const K = 2 * fs * tau, D0 = K * (r + 1) + r;
+    out[0] = (K * (r - 1) - r) / D0; out[1] = -(K * (r - 1) + r) / D0; out[2] = -(K * (r + 1) - r) / D0;
+    return out;
+  }
+
+  // ---------------------------------------------------------------- 4) โดเมนความถี่
+  function cmul(ar, ai, br, bi) { return [ar * br - ai * bi, ar * bi + ai * br]; }
+  function radZ(A, k) {
+    A = Math.max(A, 1e-4);
+    const a = Math.sqrt(A / Math.PI), ka = k * a, z = RHOC / A;
+    return [z * ka * ka * 0.5, z * (8 * ka) / (3 * Math.PI)];
+  }
+  // คูณ [P;U] ด้วยเมทริกซ์ของท่อยาว l พื้นที่ A (มีการสูญเสีย)
+  function section(P, U, A, l, f, k) {
+    A = Math.max(A, 1e-3);
+    const r = Math.sqrt(A / Math.PI);
+    const alpha = 0.0022 + (3e-5 * Math.sqrt(f)) / Math.max(r, 0.05); // ผนัง + ความหนืด (1/cm)
+    const al = alpha * l, kl = k * l;
+    const cha = Math.cosh(al), sha = Math.sinh(al), c = Math.cos(kl), s = Math.sin(kl);
+    const chr = cha * c, chi = sha * s, shr = sha * c, shi = cha * s;
+    const Z0 = RHOC / A;
+    const t1 = cmul(chr, chi, P[0], P[1]);
+    const t2 = cmul(shr * Z0, shi * Z0, U[0], U[1]);
+    const t3 = cmul(shr / Z0, shi / Z0, P[0], P[1]);
+    const t4 = cmul(chr, chi, U[0], U[1]);
+    return [[t1[0] + t2[0], t1[1] + t2[1]], [t3[0] + t4[0], t3[1] + t4[1]]];
+  }
+  // |U_out / U_glottis| (ปาก + จมูก)
+  function transfer(A, L, An, nasal, freqs) {
+    const N = A.length, dx = L / N, v = velumIndex(N), NN = nasal.length;
+    const out = new Float64Array(freqs.length);
+    for (let fi = 0; fi < freqs.length; fi++) {
+      const f = freqs[fi], k = (2 * Math.PI * f) / C;
+      let Yn = null, PnV = null;
+      if (An > 1e-3) {
+        let P = radZ(nasal[NN - 1], k), U = [1, 0];
+        for (let j = NN - 1; j >= 0; j--) [P, U] = section(P, U, j === 0 ? An : nasal[j], dx, f, k);
+        const den = P[0] * P[0] + P[1] * P[1];
+        Yn = [(U[0] * P[0] + U[1] * P[1]) / den, (U[1] * P[0] - U[0] * P[1]) / den];
+        PnV = P;
+      }
+      let P = radZ(A[N - 1], k), U = [1, 0], Unos = [0, 0];
+      for (let i = N - 1; i >= 0; i--) {
+        if (i === v - 1 && Yn) {
+          const add = cmul(P[0], P[1], Yn[0], Yn[1]);
+          U = [U[0] + add[0], U[1] + add[1]];
+          const den = PnV[0] * PnV[0] + PnV[1] * PnV[1];
+          Unos = [(P[0] * PnV[0] + P[1] * PnV[1]) / den, (P[1] * PnV[0] - P[0] * PnV[1]) / den];
+        }
+        [P, U] = section(P, U, A[i], dx, f, k);
+      }
+      const nr = 1 + Unos[0], ni = Unos[1];
+      out[fi] = Math.sqrt((nr * nr + ni * ni) / (U[0] * U[0] + U[1] * U[1]));
+    }
+    return out;
+  }
+  function peaks(freqs, mag, n) {
+    const res = [];
+    for (let i = 1; i < mag.length - 1 && res.length < n; i++) {
+      if (mag[i] > mag[i - 1] && mag[i] >= mag[i + 1] && freqs[i] > 90) {
+        const a = Math.log(mag[i - 1]), b = Math.log(mag[i]), c = Math.log(mag[i + 1]);
+        const d = (0.5 * (a - c)) / (a - 2 * b + c || 1e-9);
+        res.push(freqs[i] + d * (freqs[1] - freqs[0]));
+      }
+    }
+    return res;
+  }
+  const FGRID = (() => { const a = []; for (let f = 50; f <= 5000; f += 10) a.push(f); return Float64Array.from(a); })();
+  function formantsOf(p, N, L, nasal) {
+    const A = areaFunction(p, N, L);
+    return peaks(FGRID, transfer(A, L, p.An || 0, nasal, FGRID), 4);
+  }
+
+  // ---- Nelder–Mead: articulatory inversion (หาท่าทางที่ให้ formant ตามเป้า) ----
+  const INV_KEYS = ['xc', 'rc', 'lipA', 'lipL', 'kc'];
+  const INV_LO = [3.0, 0.12, 0.15, 0.6, 0.015], INV_HI = [15.5, 1.1, 5.0, 2.2, 0.09];
+  function invert(target, N, L, nasal, opt) {
+    opt = opt || {};
+    const lo = (opt.lo || INV_LO).slice(), hi = (opt.hi || INV_HI).slice();
+    const base = Object.assign({}, DEFAULTS, opt.base || {});
+    const w = [1, 1, 0.35];
+    const trace = [];
+    const cost = (x) => {
+      const p = Object.assign({}, base);
+      INV_KEYS.forEach((k, i) => (p[k] = clamp(x[i], lo[i], hi[i])));
+      const F = formantsOf(p, N, L, nasal);
+      let c = 0;
+      for (let i = 0; i < target.length && i < 3; i++) {
+        const fi = F[i] || 6000;
+        c += w[i] * Math.pow(Math.log(fi / target[i]), 2);
+      }
+      return c;
+    };
+    const starts = opt.starts || [
+      [11, 0.4, 2.5, 1.0, 0.025], [6, 0.5, 3, 1.0, 0.03], [12.5, 0.35, 0.6, 1.6, 0.04], [8, 0.8, 1.5, 1.2, 0.025], [13.5, 0.25, 3.5, 0.9, 0.06]
+    ];
+    let best = null;
+    for (const s0 of starts) {
+      let simplex = [s0.slice()];
+      const D = INV_KEYS.length, step = [1.5, 0.15, 0.6, 0.3, 0.012];
+      for (let i = 0; i < D; i++) { const v = s0.slice(); v[i] += step[i]; simplex.push(v); }
+      let fs = simplex.map(cost);
+      for (let it = 0; it < (opt.iters || 160); it++) {
+        const ord = fs.map((f, i) => i).sort((a, b) => fs[a] - fs[b]);
+        simplex = ord.map((i) => simplex[i]); fs = ord.map((i) => fs[i]);
+        if (opt.onStep) opt.onStep(simplex[0], fs[0]);
+        const cen = new Array(D).fill(0);
+        for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) cen[i] += simplex[j][i] / D;
+        const W = simplex[D];
+        const xr = cen.map((c, i) => c + (c - W[i])), fr = cost(xr);
+        if (fr < fs[0]) {
+          const xe = cen.map((c, i) => c + 2 * (c - W[i])), fe = cost(xe);
+          if (fe < fr) { simplex[D] = xe; fs[D] = fe; } else { simplex[D] = xr; fs[D] = fr; }
+        } else if (fr < fs[D - 1]) { simplex[D] = xr; fs[D] = fr; }
+        else {
+          const xk = cen.map((c, i) => c + 0.5 * (W[i] - c)), fk = cost(xk);
+          if (fk < fs[D]) { simplex[D] = xk; fs[D] = fk; }
+          else for (let j = 1; j <= D; j++) { simplex[j] = simplex[j].map((v, i) => simplex[0][i] + 0.5 * (v - simplex[0][i])); fs[j] = cost(simplex[j]); }
+        }
+      }
+      const i0 = fs.indexOf(Math.min(...fs));
+      trace.push({ start: s0, x: simplex[i0], cost: fs[i0] });
+      if (!best || fs[i0] < best.cost) best = { x: simplex[i0], cost: fs[i0] };
+    }
+    const p = {};
+    INV_KEYS.forEach((k, i) => (p[k] = clamp(best.x[i], lo[i], hi[i])));
+    return { params: p, cost: best.cost, trace };
+  }
+
+  // ---------------------------------------------------------------- ข้อมูลภาษาไทย
+  // ค่า formant โดยประมาณของสระเดี่ยวไทย (ผู้ชาย, Hz) — ปัดจากงานของ Abramson (1962),
+  // Tingsabadh & Abramson (1993) เป็นค่าประมาณ ควรแทนด้วยค่าที่วัดจากเสียงผู้พูดจริง
+  const THAI_VOWEL_TARGETS = {
+    i: [290, 2250, 3000], e: [420, 2100, 2700], 'ɛ': [600, 1850, 2600],
+    'ɨ': [320, 1450, 2400], 'ɤ': [460, 1350, 2500], a: [780, 1300, 2600],
+    u: [310, 750, 2400], o: [430, 800, 2500], 'ɔ': [600, 950, 2500]
+  };
+  const ROUNDED = { u: 1, o: 1, 'ɔ': 1 };
+  // ท่าทางของสระ (ได้จาก invert() กับเป้าข้างบน ใน node: test_core.js) — เติมค่าโดย VOWEL_PRESETS
+  let VOWEL_PRESETS = {
+   "i": {
+    "xc": 9.65,
+    "rc": 0.212,
+    "lipA": 5,
+    "lipL": 1.1,
+    "kc": 0.015
+   },
+   "e": {
+    "xc": 9.07,
+    "rc": 0.32,
+    "lipA": 5,
+    "lipL": 1.1,
+    "kc": 0.015
+   },
+   "ɛ": {
+    "xc": 8.02,
+    "rc": 0.533,
+    "lipA": 5,
+    "lipL": 1.01,
+    "kc": 0.015
+   },
+   "ɨ": {
+    "xc": 10.08,
+    "rc": 0.501,
+    "lipA": 2,
+    "lipL": 0.8,
+    "kc": 0.037
+   },
+   "ɤ": {
+    "xc": 9.02,
+    "rc": 0.798,
+    "lipA": 4.51,
+    "lipL": 1.1,
+    "kc": 0.056
+   },
+   "a": {
+    "xc": 3,
+    "rc": 0.579,
+    "lipA": 5,
+    "lipL": 0.8,
+    "kc": 0.015
+   },
+   "u": {
+    "xc": 7.83,
+    "rc": 0.487,
+    "lipA": 0.27,
+    "lipL": 1.79,
+    "kc": 0.03
+   },
+   "o": {
+    "xc": 7.31,
+    "rc": 0.411,
+    "lipA": 0.6,
+    "lipL": 1.77,
+    "kc": 0.025
+   },
+   "ɔ": {
+    "xc": 5.6,
+    "rc": 0.448,
+    "lipA": 1.5,
+    "lipL": 1.2,
+    "kc": 0.024
+   }
+  };
+
+  // วรรณยุกต์ไทย: F0 เป็นเซมิโทนเทียบระดับกลาง 5 จุดตลอดช่วงสัมผัส (rhyme)
+  // ปรับจากรูปทรงเฉลี่ยในงาน Abramson (1962, 1997) / Morén & Zsiga (2006) — ค่าประมาณ
+  const TONES = {
+    0: { name: 'สามัญ', st: [0, -0.3, -0.6, -1.0, -1.4] },
+    1: { name: 'เอก', st: [-1.2, -2.4, -3.4, -4.2, -4.8] },
+    2: { name: 'โท', st: [2.2, 3.4, 3.0, 0.6, -3.6] },
+    3: { name: 'ตรี', st: [1.0, 1.8, 2.8, 3.8, 4.2] },
+    4: { name: 'จัตวา', st: [-1.4, -2.8, -3.2, -1.4, 3.0] }
+  };
+
+  // พยัญชนะ: แต่ละตัวเป็นลำดับช่วง {d: มิลลิวินาที, t: เป้าท่าทาง}
+  // closure ใช้ "virtual target" ติดลบ (−0.4) เพื่อให้ปิดสนิทในเวลาจำกัด (Löfqvist)
+  const CL = -0.4;
+  const CONS = {
+    'p': { on: [{ d: 85, t: { lipA: CL, Agab: 0.07 } }] },
+    'pʰ': { on: [{ d: 85, t: { lipA: CL, Agab: 0.24 } }, { d: 55, t: { Agab: 0.3 } }] },
+    'b': { on: [{ d: 80, t: { lipA: CL, Agab: 0.0, vdot: 150, Cmul: 2 } }] },
+    't': { on: [{ d: 80, t: { tipA: CL, Agab: 0.07 } }] },
+    'tʰ': { on: [{ d: 80, t: { tipA: CL, Agab: 0.24 } }, { d: 55, t: { Agab: 0.3 } }] },
+    'd': { on: [{ d: 75, t: { tipA: CL, Agab: 0.0, vdot: 150, Cmul: 2 } }] },
+    'k': { on: [{ d: 85, t: { dorA: CL, Agab: 0.07 } }] },
+    'kʰ': { on: [{ d: 85, t: { dorA: CL, Agab: 0.24 } }, { d: 60, t: { Agab: 0.3 } }] },
+    'ʔ': { on: [{ d: 60, t: { gstop: 1 } }] },
+    'tɕ': { on: [{ d: 70, t: { tipA: CL, tipX: PLACES.postalv, Agab: 0.08 } }, { d: 45, t: { tipA: 0.12, tipX: PLACES.postalv, Agab: 0.12 } }] },
+    'tɕʰ': { on: [{ d: 70, t: { tipA: CL, tipX: PLACES.postalv, Agab: 0.24 } }, { d: 75, t: { tipA: 0.12, tipX: PLACES.postalv, Agab: 0.3 } }] },
+    'm': { on: [{ d: 75, t: { lipA: CL, An: 0.7 } }], coda: [{ d: 110, t: { lipA: CL, An: 0.7 } }] },
+    'n': { on: [{ d: 70, t: { tipA: CL, An: 0.7 } }], coda: [{ d: 110, t: { tipA: CL, An: 0.7 } }] },
+    'ŋ': { on: [{ d: 75, t: { dorA: CL, An: 0.7 } }], coda: [{ d: 110, t: { dorA: CL, An: 0.7 } }] },
+    'f': { on: [{ d: 115, t: { lipA: 0.1, lipL: 0.7, Agab: 0.3 } }] },
+    's': { on: [{ d: 125, t: { tipA: 0.07, Agab: 0.3 } }] },
+    'h': { on: [{ d: 95, t: { Agab: 0.4 } }] },
+    'l': { on: [{ d: 65, t: { tipA: 0.32 } }] },
+    'r': { on: [{ d: 28, t: { tipA: CL } }, { d: 25, t: {} }] },
+    'w': { on: [{ d: 65, t: { lipA: 0.22, lipL: 1.6, dorA: 0.6 } }], coda: [{ d: 100, t: { lipA: 0.3, lipL: 1.6, dorA: 0.7 } }] },
+    'j': { on: [{ d: 65, t: { dorA: 0.3, dorX: PLACES.pal } }], coda: [{ d: 100, t: { dorA: 0.35, dorX: PLACES.pal } }] }
+  };
+  // ตัวสะกดหยุด: ปิดโดยไม่ปล่อยลม + บีบเส้นเสียงร่วม (glottal reinforcement)
+  CONS['p'].coda = [{ d: 85, t: { lipA: CL, gstop: 1 } }];
+  CONS['t'].coda = [{ d: 85, t: { tipA: CL, gstop: 1 } }];
+  CONS['k'].coda = [{ d: 85, t: { dorA: CL, gstop: 1 } }];
+  CONS['ʔ'].coda = [{ d: 70, t: { gstop: 1 } }];
+
+  const ALIASES = [['ph', 'pʰ'], ['th', 'tʰ'], ['kh', 'kʰ'], ['ch', 'tɕʰ'], ['c', 'tɕ'], ['ng', 'ŋ'], ['?', 'ʔ'],
+    [':', 'ː'], ['@', 'ɔ'], ['E', 'ɛ'], ['U', 'ɨ'], ['O', 'ɤ'], ['y', 'j']];
+  const PHONES = ['tɕʰ', 'tɕ', 'pʰ', 'tʰ', 'kʰ', 'p', 't', 'k', 'ʔ', 'b', 'd', 'm', 'n', 'ŋ', 'f', 's', 'h', 'l', 'r', 'w', 'j',
+    'i', 'e', 'ɛ', 'ɨ', 'ɤ', 'a', 'u', 'o', 'ɔ', 'ː'];
+
+  function tokenize(syl) {
+    let s = syl;
+    for (const [a, b] of ALIASES) s = s.split(a).join(b);
+    // ตัวซ้ำแบบ aa → aː
+    s = s.replace(/([ieɛɨɤauoɔ])\1/g, '$1ː');
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+      const ph = PHONES.find((p) => s.startsWith(p, i));
+      if (!ph) throw new Error('ไม่รู้จักหน่วยเสียง "' + s[i] + '" ใน "' + syl + '"');
+      out.push(ph); i += ph.length;
+    }
+    return out;
+  }
+
+  // แปลงสตริงพยางค์ เช่น "sa1.wat1.diː0" → ลำดับช่วงเวลา (segments) สำหรับ Synth
+  function compile(text, opt) {
+    opt = opt || {};
+    const f0base = opt.f0 || 120, Ps = opt.Ps || 8, rate = opt.rate || 1;
+    const syls = text.trim().split(/[\s.]+/).filter(Boolean);
+    const parsed = syls.map((raw) => {
+      const m = raw.match(/^(.*?)([0-4])?$/);
+      const toks = tokenize(m[1]);
+      const tone = m[2] !== undefined ? +m[2] : 0;
+      let i = 0; const onset = [], vow = [], coda = [];
+      while (i < toks.length && !VOWEL_PRESETS[toks[i]]) onset.push(toks[i++]);
+      while (i < toks.length && (VOWEL_PRESETS[toks[i]] || toks[i] === 'ː')) vow.push(toks[i++]);
+      while (i < toks.length) coda.push(toks[i++]);
+      if (!vow.length) throw new Error('พยางค์ "' + raw + '" ไม่มีสระ');
+      const vlist = [];
+      for (const t of vow) { if (t === 'ː') vlist[vlist.length - 1].long = true; else vlist.push({ v: t, long: false }); }
+      return { raw, onset, vlist, coda, tone };
+    });
+    const segs = [];
+    const base = Object.assign({}, DEFAULTS, { Ps, f0: f0base });
+    const vt = (v) => VOWEL_PRESETS[v];
+    // ลมเริ่ม
+    const firstV = vt(parsed[0].vlist[0].v);
+    segs.push({ d: 70, t: Object.assign({}, base, firstV, { gstop: 1 }), lab: '', breath: true });
+    parsed.forEach((sy, si) => {
+      const last = si === parsed.length - 1;
+      const tone = TONES[sy.tone];
+      const vT = vt(sy.vlist[0].v), vLast = vt(sy.vlist[sy.vlist.length - 1].v);
+      const st0 = tone.st[0];
+      const f0At = (st) => f0base * Math.pow(2, st / 12);
+      // onset: ท่าลิ้นของสระถัดไป (anticipatory coarticulation)
+      for (const c of sy.onset) {
+        const def = CONS[c];
+        def.on.forEach((ph, k) => segs.push({ d: ph.d / rate, t: Object.assign({}, base, vT, ph.t), lab: k ? '' : c, f0a: f0At(st0), f0b: f0At(st0) }));
+      }
+      // rhyme: สระ (+ ตัวสะกด) รับเส้น F0 ของวรรณยุกต์
+      const rhyme = [];
+      sy.vlist.forEach((vv, k) => {
+        let d = vv.long ? 230 : 110;
+        if (sy.vlist.length > 1) d = k === 0 ? 150 : 110;          // สระประสม เอีย เอือ อัว
+        rhyme.push({ d, t: Object.assign({}, base, vt(vv.v)), lab: vv.v + (vv.long ? 'ː' : '') });
+      });
+      for (const c of sy.coda) {
+        const def = CONS[c];
+        const phs = def.coda || def.on;
+        phs.forEach((ph, k) => rhyme.push({ d: ph.d, t: Object.assign({}, base, vLast, ph.t), lab: k ? '' : c + (def.coda ? '̚' : ''), coda: true }));
+      }
+      if (last) rhyme.forEach((r) => (r.d *= 1.15));
+      const tot = rhyme.reduce((a, r) => a + r.d, 0);
+      let acc = 0;
+      const stAt = (fr) => { const x = clamp(fr, 0, 1) * 4, i = Math.min(3, Math.floor(x)); return tone.st[i] + (tone.st[i + 1] - tone.st[i]) * (x - i); };
+      rhyme.forEach((r) => {
+        r.f0a = f0At(stAt(acc / tot)); acc += r.d; r.f0b = f0At(stAt(acc / tot));
+        r.d /= rate; r.tone = sy.tone; r.st = tone.st; r.f0base = f0base; segs.push(r);
+      });
+      // เก็บช่วงเวลาของ rhyme (หลังหารด้วย rate) เพื่อประเมินเส้นวรรณยุกต์ต่อเนื่อง
+      rhyme.forEach((r) => { r.rhyme = rhyme; });
+    });
+    // หายใจออก/จบ
+    const lastT = segs[segs.length - 1].t;
+    segs.push({ d: 180, t: Object.assign({}, lastT, { Ps: 0, Agab: 0.25, gstop: 0 }), lab: '', f0a: segs[segs.length - 1].f0b, f0b: segs[segs.length - 1].f0b * 0.9 });
+    let t = 0;
+    for (const s of segs) { s.t0 = t; t += s.d; s.t.f0 = s.f0a || f0base; }
+    for (const s of segs) if (s.rhyme) { s.rs = s.rhyme[0].t0; s.rd = s.rhyme.reduce((a, r) => a + r.d, 0); }
+    for (const s of segs) delete s.rhyme;
+    return { segs, dur: t, syllables: parsed };
+  }
+
+  // ---------------------------------------------------------------- 2+3) Synth (โดเมนเวลา)
+  class Synth {
+    constructor(sr, Lcm) {
+      Lcm = Lcm || L_REF;
+      this.sr = sr;
+      this.N = Math.round((Lcm * 2 * sr) / C);
+      this.L = (this.N * C) / (2 * sr);
+      this.NN = Math.round((this.N * 11.0) / 17.5);
+      this.v = velumIndex(this.N);
+      const N = this.N, NN = this.NN;
+      this.R = new Float64Array(N); this.Lw = new Float64Array(N);
+      this.Rj = new Float64Array(N + 1); this.Lj = new Float64Array(N + 1);
+      this.A = new Float64Array(N); this.Atgt = new Float64Array(N); this.Astep = new Float64Array(N);
+      this.nasal = nasalProfile(NN);
+      this.NA = Float64Array.from(this.nasal); this.NA[0] = 0;
+      this.NR = new Float64Array(NN); this.NL = new Float64Array(NN);
+      this.NRj = new Float64Array(NN + 1); this.NLj = new Float64Array(NN + 1);
+      this.p = Object.assign({}, DEFAULTS, { Ps: 0 });
+      this.vel = {}; KEYS.forEach((k) => (this.vel[k] = 0));
+      this.tgt = Object.assign({}, this.p);
+      areaFunction(this.p, N, this.L, this.A);
+      this.Po = 0; this.voice = 0; this.phase = 0; this.f0 = 120;
+      this.blk = 32; this.blkPos = 0; this.dtb = this.blk / sr;
+      this.seq = null; this.seqT = 0;
+      this.cons = { idx: N - 1, area: 3 }; this.AnStep = 0; this.AnCur = 0;
+      this.y1 = 0; this.hp = 0; this.hpx = 0;
+      this.nz = [0, 0, 0, 0]; this.gz = [0, 0, 0, 0];
+      this.seed = 12345;
+      this.gain = 1.6;
+      this.lipC = radReflCoefs(3, 2 * sr, [0, 0, 0]); this.noseC = radReflCoefs(this.nasal[this.NN - 1], 2 * sr, [0, 0, 0]);
+      this.lx1 = 0; this.ly1 = 0; this.nx1 = 0; this.ny1 = 0;
+      this.d = { Po: 0, Ug: 0, Uo: 0, ReC: 0, ReG: 0, voice: 0, noiseC: 0, noiseG: 0, cidx: N - 1, carea: 3, f0: 120, glot: 0, seg: '' };
+      this.onSegment = null;
+      this.time = 0;
+      this.manual = Object.assign({}, DEFAULTS);
+    }
+    rand() { // LCG ขาวสม่ำเสมอ −1..1 (ทำซ้ำได้)
+      this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
+      return this.seed / 2147483648 - 1;
+    }
+    play(compiled) { this.seq = compiled; this.seqT = 0; this.segI = -1; }
+    stop() { this.seq = null; }
+    setManual(obj) { Object.assign(this.manual, obj); }
+
+    block() {
+      // เลือกเป้า: ลำดับเสียง หรือ แผงควบคุม
+      let tgt;
+      if (this.seq) {
+        const segs = this.seq.segs;
+        const tms = this.seqT * 1000;
+        let i = 0; while (i < segs.length - 1 && tms >= segs[i].t0 + segs[i].d) i++;
+        const sg = segs[i];
+        if (i !== this.segI) { this.segI = i; if (this.onSegment) this.onSegment(i, sg); }
+        tgt = Object.assign({}, sg.t);
+        const fr = clamp((tms - sg.t0) / sg.d, 0, 1);
+        if (sg.st) { // เส้นวรรณยุกต์ 5 จุด ประเมินตามสัดส่วนเวลาใน rhyme
+          const x = clamp((tms - sg.rs) / sg.rd, 0, 1) * 4, k = Math.min(3, Math.floor(x));
+          tgt.f0 = sg.f0base * Math.pow(2, (sg.st[k] + (sg.st[k + 1] - sg.st[k]) * (x - k)) / 12);
+        } else tgt.f0 = (sg.f0a || tgt.f0) + ((sg.f0b || sg.f0a || tgt.f0) - (sg.f0a || tgt.f0)) * fr;
+        this.d.seg = sg.lab || this.d.seg;
+        this.seqT += this.dtb;
+        if (tms > this.seq.dur + 60) { this.seq = null; this.manual.Ps = 0; }
+      } else tgt = this.manual;
+      // task dynamics: critically damped 2nd order
+      const dt = this.dtb;
+      for (const k of KEYS) {
+        const w = OMEGA[k], x = this.p[k], v = this.vel[k];
+        const tv = tgt[k] === undefined ? DEFAULTS[k] : tgt[k];
+        const nv = v + dt * (w * w * (tv - x) - 2 * w * v);
+        this.vel[k] = nv; this.p[k] = x + dt * nv;
+      }
+      const p = this.p;
+      areaFunction(p, this.N, this.L, this.Atgt);
+      for (let i = 0; i < this.N; i++) this.Astep[i] = (this.Atgt[i] - this.A[i]) / this.blk;
+      const an = Math.max(0, p.An);
+      this.AnStep = (an - this.AnCur) / this.blk;
+      this.cons = constriction(this.Atgt, this.N, this.L);
+      radReflCoefs(this.Atgt[this.N - 1], 2 * this.sr, this.lipC);
+    }
+
+    tick() {
+      if (this.blkPos === 0) this.block();
+      this.blkPos = (this.blkPos + 1) % this.blk;
+      const N = this.N, A = this.A, p = this.p, dt = 1 / this.sr;
+      for (let i = 0; i < N; i++) A[i] += this.Astep[i];
+      this.AnCur += this.AnStep; this.NA[0] = this.AnCur;
+
+      // --- แหล่งเสียงกล่องเสียง (Rosenberg glottal flow) ---
+      const f0 = Math.max(40, p.f0) * (1 + 0.004 * Math.sin(this.time * 2 * Math.PI * 5.3));
+      this.phase += f0 * dt; if (this.phase >= 1) this.phase -= 1;
+      const Oq = 0.62, Tp = 0.62 * Oq, ph = this.phase;
+      let g = 0;
+      if (ph < Tp) g = 0.5 * (1 - Math.cos((Math.PI * ph) / Tp));
+      else if (ph < Oq) g = Math.cos((Math.PI * (ph - Tp)) / (2 * (Oq - Tp)));
+      const gstop = clamp(p.gstop, 0, 1);
+      const Agab = Math.max(0, p.Agab) * (1 - gstop);
+      const AgVib = this.voice * 0.12 * g * (1 - gstop);
+
+      // --- อากาศพลศาสตร์ ---
+      const Ps = Math.max(0, p.Ps) * CMH2O;
+      const Ag = (Agab + AgVib) * 1e-4;
+      const Aoral = Math.max(0, this.cons.area);
+      const Aout = (Aoral + this.AnCur) * 1e-4;
+      // C·dPo/dt = Ug − Uo − dV/dt  (Euler ย้อนหลังแบบ linearized → เสถียรแม้ช่องเปิดกว้าง)
+      const Cw = C_WALL * Math.max(0.2, p.Cmul);
+      {
+        const Po = this.Po;
+        const Ug0 = Ag * Math.sqrt((2 * Math.max(Ps - Po, 0)) / RHO);
+        const Uo0 = Aout * Math.sqrt((2 * Math.max(Po, 0)) / RHO);
+        const G = Ag / Math.sqrt(2 * RHO * Math.max(Ps - Po, 1)) + Aout / Math.sqrt(2 * RHO * Math.max(Po, 1));
+        this.Po += (dt * (Ug0 - Uo0 - Math.max(0, p.vdot) * 1e-6) / Cw) / (1 + (dt * G) / Cw);
+      }
+      if (this.Po < -300) this.Po = -300; if (this.Po > Ps) this.Po = Math.max(Ps, 0);
+      const dPt = Math.max(0, Ps - this.Po);
+      const Ug = Ag * Math.sqrt((2 * dPt) / RHO);
+      const vC = Math.sqrt((2 * Math.max(this.Po, 0)) / RHO);
+      const Uo = Aout * vC;
+
+      // เส้นเสียงสั่นได้เมื่อ (1) ชิดพอ และ (2) ความดันคร่อมกล่องเสียงเกินเกณฑ์ (~2–3 cmH2O)
+      const adduct = clamp((0.16 - Agab) / 0.1, 0, 1) * (1 - gstop);
+      const drive = clamp((dPt - 180) / 220, 0, 1);
+      this.voice += (adduct * drive - this.voice) * (1 - Math.exp(-dt / 0.004));
+      const amp = this.voice * Math.sqrt(dPt / 784);
+
+      // Reynolds number → แหล่งเสียงซ่า
+      const Dc = Math.sqrt((4 * Aoral * 1e-4) / Math.PI);
+      const ReC = (vC * Dc) / NU;
+      const Dg = Math.sqrt((4 * Math.max(Agab, 1e-6) * 1e-4) / Math.PI);
+      const ReG = (Math.sqrt((2 * dPt) / RHO) * Dg) / NU;
+      const RC2 = RE_CRIT * RE_CRIT;
+      const nC = ReC > RE_CRIT ? Math.min(1.3, ((ReC * ReC - RC2) / 2.5e8)) : 0;
+      const nG = ReG > RE_CRIT ? Math.min(1.0, ((ReG * ReG - RC2) / 2.5e8) * 0.5) : 0;
+      // สเปกตรัมแหล่งเสียงซ่า: ตัดความถี่สูงที่ fc ≈ 0.25·v/D (สเกล Strouhal) — ช่องแคบ+ลมเร็ว → เสียงซ่าแหลมขึ้น
+      const w1 = this.rand(), w2 = this.rand();
+      const fcC = clamp((0.25 * vC) / Math.max(Dc, 1e-4), 300, 7000), aC = 1 - Math.exp((-2 * Math.PI * fcC) / this.sr);
+      this.nz[0] += 0.13 * (w1 - this.nz[0]);
+      this.nz[1] += aC * (w1 - this.nz[0] - this.nz[1]); this.nz[2] += aC * (this.nz[1] - this.nz[2]);
+      const nOral = this.nz[2] * 18;
+      const vG = Math.sqrt((2 * dPt) / RHO);
+      const fcG = clamp((0.25 * vG) / Math.max(Dg, 1e-4), 300, 5000), aG = 1 - Math.exp((-2 * Math.PI * fcG) / this.sr);
+      this.gz[0] += 0.05 * (w2 - this.gz[0]);
+      this.gz[1] += aG * (w2 - this.gz[0] - this.gz[1]); this.gz[2] += aG * (this.gz[1] - this.gz[2]);
+      const nGl = this.gz[2] * 2.0;
+      this.d.fcC = fcC; this.d.fcG = fcG;
+      const glotIn = amp * (g - 0.35) * 14 + nG * nGl * 0.3 * (0.6 + 0.4 * g);
+      const noiseVal = nC * nOral * 0.9 * (0.75 + 0.25 * g);
+      const nIdx = Math.min(N - 1, this.cons.idx + 1);
+
+      // --- อะคูสติก: 2 ก้าวของท่อต่อหนึ่งตัวอย่าง ---
+      let y = 0;
+      y += this.step(glotIn, nIdx, noiseVal);
+      y += this.step(glotIn, nIdx, noiseVal);
+      // การแผ่รังสีที่ปาก ≈ อนุพันธ์ (+6 dB/oct) และกรอง DC
+      const rad = y - this.y1; this.y1 = y;
+      this.hp = 0.995 * (this.hp + rad - this.hpx); this.hpx = rad;
+      let out = this.hp * this.gain;
+      out = Math.tanh(out);
+      this.time += dt;
+      if (this.blkPos === 1) {
+        const d = this.d;
+        d.Po = this.Po; d.Ug = Ug; d.Uo = Uo; d.ReC = ReC; d.ReG = ReG; d.voice = this.voice;
+        d.noiseC = nC; d.noiseG = nG; d.cidx = this.cons.idx; d.carea = this.cons.area; d.f0 = f0; d.glot = g; d.Ps = Ps;
+      }
+      return out;
+    }
+
+    step(glotIn, nIdx, noiseVal) {
+      const N = this.N, R = this.R, Lw = this.Lw, Rj = this.Rj, Lj = this.Lj, A = this.A, v = this.v;
+      const GLOT_REFL = 0.75, damp = 0.9993;
+      Rj[0] = Lw[0] * GLOT_REFL + glotIn;
+      { const x = R[N - 1], c = this.lipC, yv = c[0] * x + c[1] * this.lx1 - c[2] * this.ly1; this.lx1 = x; this.ly1 = yv; Lj[N] = yv * 0.995; }
+      for (let i = 1; i < N; i++) {
+        if (i === v) continue;
+        const a1 = A[i - 1] > 1e-4 ? A[i - 1] : 1e-4, a2 = A[i] > 1e-4 ? A[i] : 1e-4;
+        const r = (a1 - a2) / (a1 + a2);
+        const w = r * (R[i - 1] - Lw[i]);
+        Rj[i] = R[i - 1] + w; Lj[i] = Lw[i] + w;
+      }
+      const NR = this.NR, NL = this.NL, NRj = this.NRj, NLj = this.NLj, NA = this.NA, NN = this.NN;
+      {
+        const a1 = A[v - 1] > 1e-4 ? A[v - 1] : 1e-4, a2 = A[v] > 1e-4 ? A[v] : 1e-4, an = NA[0] > 0 ? NA[0] : 0;
+        const pj = (2 * (a1 * R[v - 1] + a2 * Lw[v] + an * NL[0])) / (a1 + a2 + an);
+        Rj[v] = pj - Lw[v]; Lj[v] = pj - R[v - 1]; NRj[0] = pj - NL[0];
+      }
+      Rj[nIdx] += 0.5 * noiseVal; Lj[nIdx] -= 0.5 * noiseVal;
+      // ปริมาตรอากาศที่ไหลออกปาก U = A·(p⁺ − p⁻)/ρc  (สัดส่วนกับพื้นที่ช่องปาก)
+      const lipP = A[N - 1] * (R[N - 1] - Lj[N]) / 3;
+      for (let i = 0; i < N; i++) { R[i] = Rj[i] * damp; Lw[i] = Lj[i + 1] * damp; }
+      { const x = NR[NN - 1], c = this.noseC, yv = c[0] * x + c[1] * this.nx1 - c[2] * this.ny1; this.nx1 = x; this.ny1 = yv; NLj[NN] = yv * 0.97; }
+      for (let j = 1; j < NN; j++) {
+        const a1 = NA[j - 1] > 1e-4 ? NA[j - 1] : 1e-4, a2 = NA[j];
+        const r = (a1 - a2) / (a1 + a2);
+        const w = r * (NR[j - 1] - NL[j]);
+        NRj[j] = NR[j - 1] + w; NLj[j] = NL[j] + w;
+      }
+      const noseP = NA[NN - 1] * (NR[NN - 1] - NLj[NN]) / 3;
+      for (let j = 0; j < NN; j++) { NR[j] = NRj[j] * 0.99; NL[j] = NLj[j + 1] * 0.99; }
+      return lipP + noseP;
+    }
+
+    render(n) { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = this.tick(); return o; }
+  }
+
+  return {
+    C, RHOC, RHO, MU, NU, CMH2O, RE_CRIT, L_REF, C_WALL, PLACES, OFF, DEFAULTS, OMEGA, KEYS,
+    areaFunction, nasalProfile, radReflCoefs, velumIndex, constriction, transfer, peaks, formantsOf, FGRID, invert, INV_KEYS,
+    THAI_VOWEL_TARGETS, ROUNDED, get VOWEL_PRESETS() { return VOWEL_PRESETS; }, set VOWEL_PRESETS(v) { VOWEL_PRESETS = v; },
+    TONES, CONS, tokenize, compile, Synth, clamp
+  };
+});
+</script>
+<script>/* app.js — UI ของห้องทดลองช่องเสียง (ใช้ VT จาก vt-core.js) */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  const TH = { i: 'อี', e: 'เอ', 'ɛ': 'แอ', 'ɨ': 'อือ', 'ɤ': 'เออ', a: 'อา', u: 'อู', o: 'โอ', 'ɔ': 'ออ' };
+
+  // ---------------------------------------------------------------- สถานะ
+  let ctx = null, node = null, analyser = null, synth = null;
+  let Lcm = VT.L_REF;
+  // synth จำลองไว้คำนวณภาพก่อนเปิดเสียง (ยังไม่มี AudioContext)
+  let shadow = new VT.Synth(44100, Lcm);
+  const S = () => synth || shadow;
+  const manual = Object.assign({}, VT.DEFAULTS, VT.VOWEL_PRESETS.a, { Ps: 0 });
+  let sustain = false;
+  let currentSeq = null, seqStart = 0;
+  let autotuneAnim = null;
+  let f0Trace = [];
+
+  // ---------------------------------------------------------------- เสียง
+  function startAudio() {
+    if (ctx) { ctx.resume(); return; }
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    synth = new VT.Synth(ctx.sampleRate, Lcm);
+    synth.setManual(manual);
+    node = ctx.createScriptProcessor(2048, 0, 1);
+    node.onaudioprocess = (e) => {
+      const out = e.outputBuffer.getChannelData(0);
+      for (let i = 0; i < out.length; i++) out[i] = synth.tick() * 0.8;
+    };
+    analyser = ctx.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.6;
+    node.connect(analyser); analyser.connect(ctx.destination);
+    $('audioBtn').textContent = '🔈 เสียงเปิดอยู่';
+    $('audioBtn').classList.add('on');
+  }
+  function rebuildSynth() {
+    shadow = new VT.Synth(44100, Lcm);
+    if (ctx) { synth = new VT.Synth(ctx.sampleRate, Lcm); synth.setManual(manual); }
+    updateStatic();
+  }
+
+  // ---------------------------------------------------------------- แผงควบคุม
+  const SL = [
+    // key, label, min, max, step, unit, group
+    ['xc', 'ตำแหน่งจุดตีบของตัวลิ้น (จากกล่องเสียง)', 3, 15.5, 0.05, 'cm', 'tongue'],
+    ['rc', 'รัศมีจุดตีบ (เล็ก = ลิ้นยกสูง/ชิด)', 0.12, 1.1, 0.005, 'cm', 'tongue'],
+    ['kc', 'ความนูนของลิ้น (ใหญ่ = จุดตีบสั้นและคม)', 0.015, 0.09, 0.001, '', 'tongue'],
+    ['lipA', 'ช่องเปิดริมฝีปาก', 0, 5, 0.01, 'cm²', 'lips'],
+    ['lipL', 'การห่อ/ยื่นริมฝีปาก', 0.6, 2.2, 0.01, 'cm', 'lips'],
+    ['tipA', 'ปลายลิ้นที่ปุ่มเหงือก (0 = ปิด, 6 = ไม่แตะ)', 0, 6, 0.01, 'cm²', 'cons'],
+    ['dorA', 'โคนลิ้นที่เพดานอ่อน (0 = ปิด, 6 = ไม่แตะ)', 0, 6, 0.01, 'cm²', 'cons'],
+    ['An', 'ช่องเพดานอ่อนเปิดสู่จมูก', 0, 1.2, 0.01, 'cm²', 'cons'],
+    ['Agab', 'การกางเส้นเสียง (0 = ชิด สั่นได้)', 0, 0.5, 0.005, 'cm²', 'glottis'],
+    ['f0', 'ความถี่มูลฐาน F0 (ระดับเสียง)', 60, 300, 1, 'Hz', 'glottis'],
+    ['Ps', 'ความดันลมจากปอด', 0, 14, 0.1, 'cmH₂O', 'glottis']
+  ];
+  function buildSliders() {
+    for (const [k, lab, mn, mx, st, unit, grp] of SL) {
+      const wrap = document.createElement('label');
+      wrap.className = 'sl';
+      wrap.innerHTML = `<span class="sl-l">${lab}</span><span class="sl-v" id="v_${k}"></span>
+        <input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}">`;
+      $('g_' + grp).appendChild(wrap);
+      const inp = wrap.querySelector('input');
+      inp.value = k === 'Ps' ? 8 : manual[k];
+      inp.addEventListener('input', () => {
+        stopSeq();
+        if (k === 'Ps') { psSet = +inp.value; if (sustain) manual.Ps = psSet; }
+        else manual[k] = +inp.value;
+        pushManual();
+        showVal(k, +inp.value, unit);
+      });
+      showVal(k, +inp.value, unit);
+    }
+  }
+  let psSet = 8;
+  function showVal(k, v, unit) {
+    const e = $('v_' + k); if (!e) return;
+    const u = SL.find((x) => x[0] === k)[5];
+    e.textContent = (Math.abs(v) < 10 ? v.toFixed(k === 'kc' ? 3 : 2) : v.toFixed(0)) + ' ' + u;
+  }
+  function pushManual() {
+    if (synth) synth.setManual(manual);
+    shadow.setManual(manual);
+    staticDirty = true;
+  }
+  function setSliders(obj) {
+    for (const [k] of SL) {
+      if (k === 'Ps') continue;
+      if (obj[k] !== undefined) { $('s_' + k).value = obj[k]; showVal(k, obj[k]); }
+    }
+  }
+  function applyManual(obj, keepCons) {
+    stopSeq();
+    if (!keepCons) Object.assign(manual, { tipA: VT.OFF, dorA: VT.OFF, An: 0, Agab: 0.03, gstop: 0, tipX: VT.PLACES.alv, dorX: VT.PLACES.vel });
+    Object.assign(manual, obj);
+    setSliders(manual);
+    pushManual();
+  }
+  function setSustain(on) {
+    sustain = on;
+    if (on) startAudio();
+    manual.Ps = on ? psSet : 0;
+    pushManual();
+    $('sustainBtn').classList.toggle('on', on);
+    $('sustainBtn').textContent = on ? '⏸ หยุดเปล่งเสียง' : '▶ เปล่งเสียงค้าง';
+  }
+
+  function buildButtons() {
+    const vb = $('vowelBtns');
+    for (const v of Object.keys(VT.VOWEL_PRESETS)) {
+      const b = document.createElement('button');
+      b.innerHTML = `<b>${v}</b><small>${TH[v]}</small>`;
+      b.title = 'ตั้งท่าลิ้น/ปากเป็นสระ ' + TH[v];
+      b.onclick = () => { applyManual(Object.assign({}, VT.VOWEL_PRESETS[v])); if (!sustain) setSustain(true); };
+      vb.appendChild(b);
+    }
+    const CB = [
+      ['s', 'ส', { tipA: 0.07, Agab: 0.3 }], ['ɕ', 'ช (เสียดแทรก)', { tipA: 0.12, tipX: VT.PLACES.postalv, Agab: 0.3 }],
+      ['f', 'ฟ', { lipA: 0.1, lipL: 0.7, Agab: 0.3 }], ['h', 'ห', { Agab: 0.4 }],
+      ['m', 'ม', { lipA: 0, An: 0.7 }], ['n', 'น', { tipA: 0, An: 0.7 }], ['ŋ', 'ง', { dorA: 0, An: 0.7 }],
+      ['l', 'ล (โดยประมาณ)', { tipA: 0.32 }], ['p', 'ปิดปาก (ป)', { lipA: 0, Agab: 0.07 }], ['t', 'ปิดปุ่มเหงือก (ต)', { tipA: 0, Agab: 0.07 }],
+      ['k', 'ปิดเพดานอ่อน (ก)', { dorA: 0, Agab: 0.07 }], ['b', 'ปิดปาก + ขยายช่องปาก (บ)', { lipA: 0, Agab: 0, vdot: 150, Cmul: 2 }]
+    ];
+    const cb = $('consBtns');
+    for (const [ipa, th, t] of CB) {
+      const b = document.createElement('button');
+      b.innerHTML = `<b>${ipa}</b><small>${th}</small>`;
+      b.title = 'ค้างท่าพยัญชนะ ' + th + ' แล้วดูความดัน/การไหล/Reynolds';
+      b.onclick = () => {
+        const base = { vdot: 0, Cmul: 1 };
+        applyManual(Object.assign(base, t));
+        if (!sustain) setSustain(true);
+      };
+      cb.appendChild(b);
+    }
+  }
+
+  // ---------------------------------------------------------------- ลำดับเสียง (sequencer)
+  const PRESETS = [
+    ['สวัสดี', 'sa1.wat1.diː0'], ['ขอบคุณ', 'kʰɔːp1.kʰun0'], ['ภาษาไทย', 'pʰaː0.saː4.tʰaj0'],
+    ['นา หน่า หน้า น้า หนา (5 วรรณยุกต์)', 'naː0 naː1 naː2 naː3 naː4'], ['บา ปา พา (VOT 3 แบบ)', 'baː0 paː0 pʰaː0'],
+    ['เขา / ข้าว (สระสั้น-ยาว)', 'kʰaw4 kʰaːw2'], ['ใคร ขาย ไข่ ไก่', 'kʰraj0 kʰaːj4 kʰaj1 kaj1'],
+    ['เปียโน', 'pia0.noː0'], ['ไม้ ใหม่ ไหม้ ไหม', 'maj3 maj1 maj2 maj4']
+  ];
+  function buildSeq() {
+    const sel = $('seqPreset');
+    PRESETS.forEach(([th, ipa], i) => { const o = document.createElement('option'); o.value = i; o.textContent = th + '  —  ' + ipa; sel.appendChild(o); });
+    sel.onchange = () => { $('seqText').value = PRESETS[sel.value][1]; previewSeq(); };
+    $('seqText').value = PRESETS[0][1];
+    $('seqText').addEventListener('input', previewSeq);
+    $('seqRate').addEventListener('input', () => { $('v_rate').textContent = (+$('seqRate').value).toFixed(2) + '×'; previewSeq(); });
+    $('seqF0').addEventListener('input', () => { $('v_f0b').textContent = $('seqF0').value + ' Hz'; previewSeq(); });
+    $('playBtn').onclick = playSeq;
+    $('wavBtn').onclick = exportWav;
+    previewSeq();
+  }
+  function compileUI() {
+    try {
+      const c = VT.compile($('seqText').value, { rate: +$('seqRate').value, f0: +$('seqF0').value });
+      $('seqErr').textContent = '';
+      return c;
+    } catch (e) { $('seqErr').textContent = '⚠ ' + e.message; return null; }
+  }
+  function previewSeq() { const c = compileUI(); if (c) { currentSeq = c; seqStart = -1; f0Trace = []; drawTimeline(); } }
+  function playSeq() {
+    const c = compileUI(); if (!c) return;
+    startAudio();
+    if (sustain) setSustain(false);
+    currentSeq = c; f0Trace = [];
+    synth.play(c); seqStart = performance.now();
+  }
+  function stopSeq() { if (synth && synth.seq) synth.stop(); }
+  function exportWav() {
+    const c = compileUI(); if (!c) return;
+    const sr = 44100, s = new VT.Synth(sr, Lcm); s.play(c);
+    const n = Math.round((c.dur / 1000 + 0.15) * sr), data = s.render(n);
+    const b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(data[i] * 0.9 * 32767))), true);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+    a.download = 'vocaltract_' + $('seqText').value.replace(/[^\w฀-๿ː.ʰɕɔɛɨɤŋʔ-]+/g, '_') + '.wav';
+    a.click();
+  }
+
+  // ---------------------------------------------------------------- articulatory inversion
+  function autotune(v) {
+    applyManual(Object.assign({}, VT.VOWEL_PRESETS.ɤ));
+    const s = S(), target = scaledTargets()[v];
+    const rounded = VT.ROUNDED[v];
+    const lo = [3.0, 0.12, rounded ? 0.15 : 2.0, rounded ? 1.2 : 0.8, 0.015];
+    const hi = [15.5, 1.1, rounded ? 1.5 : 5.0, rounded ? 2.2 : 1.1, 0.09];
+    const steps = [];
+    const t0 = performance.now();
+    const r = VT.invert(target, s.N, s.L, s.nasal, {
+      lo, hi, iters: 110, starts: [[9, 0.6, rounded ? 0.8 : 3, rounded ? 1.6 : 0.9, 0.03], [12.5, 0.3, rounded ? 0.4 : 4, rounded ? 1.8 : 0.9, 0.02], [5, 0.5, rounded ? 1.2 : 4, 1.2, 0.03]],
+      onStep: (x, c) => { if (steps.length % 3 === 0 || c < 1e-3) steps.push({ x: x.slice(), c }); }
+    });
+    const ms = performance.now() - t0;
+    // ใช้เส้นทางของ start ที่ชนะ: ตัดเฉพาะช่วงท้ายของแต่ละรอบไม่ได้แยก จึงเล่นทั้งหมดอย่างย่อ
+    const best = r.params;
+    const F = VT.formantsOf(Object.assign({}, manual, best), s.N, s.L, s.nasal);
+    $('atInfo').innerHTML = `เป้า /${v}/ ${TH[v]}: F1 ${target[0].toFixed(0)}, F2 ${target[1].toFixed(0)} Hz → ได้ F1 ${F[0].toFixed(0)}, F2 ${F[1].toFixed(0)} Hz ` +
+      `(คลาดเคลื่อน ${(100 * Math.abs(F[0] / target[0] - 1)).toFixed(0)}% / ${(100 * Math.abs(F[1] / target[1] - 1)).toFixed(0)}%) · ` +
+      `ลอง ${r.trace.length} จุดเริ่ม ใช้ ${ms.toFixed(0)} ms · จุดเริ่มต่างกันได้ท่าต่างกัน: ` +
+      r.trace.map((t) => `xc=${t.x[0].toFixed(1)} cost=${t.cost.toFixed(3)}`).join(', ');
+    autotuneAnim = { steps, i: 0, best, trail: [] };
+    if (!sustain) setSustain(true);
+  }
+  function stepAutotune() {
+    const a = autotuneAnim; if (!a) return;
+    const k = Math.min(a.steps.length - 1, a.i);
+    const x = a.steps[k].x, o = {};
+    VT.INV_KEYS.forEach((kk, i) => (o[kk] = x[i]));
+    Object.assign(manual, o); setSliders(manual); pushManual();
+    const F = VT.formantsOf(Object.assign({}, manual), S().N, S().L, S().nasal);
+    a.trail.push([F[0], F[1]]);
+    a.i += 2;
+    if (a.i >= a.steps.length) { Object.assign(manual, a.best); setSliders(manual); pushManual(); autotuneAnim.done = true; autotuneAnim = Object.assign({}, autotuneAnim); autotuneAnim.steps = null; }
+  }
+  function scaledTargets() {
+    const k = VT.L_REF / S().L, o = {};
+    for (const [v, t] of Object.entries(VT.THAI_VOWEL_TARGETS)) o[v] = t.map((f) => f * k);
+    return o;
+  }
+
+  // ---------------------------------------------------------------- เรขาคณิตภาพตัดขวาง
+  const SAG = { W: 600, H: 520 };
+  function geom(L) {
+    const k = 21.5, X0 = 205, Y0 = 470, xb = 0.4 * L, R0 = 2.4, arc = (Math.PI / 2) * R0;
+    const cx = X0 + R0 * k, cy = Y0 - xb * k;
+    function at(s) {
+      if (s <= xb) return { x: X0, y: Y0 - s * k, nx: -1, ny: 0 };
+      if (s <= xb + arc) {
+        const th = (s - xb) / R0;
+        return { x: cx - R0 * k * Math.cos(th), y: cy - R0 * k * Math.sin(th), nx: -Math.cos(th), ny: -Math.sin(th) };
+      }
+      return { x: cx + (s - xb - arc) * k, y: cy - R0 * k, nx: 0, ny: -1 };
+    }
+    return { at, k, L, w0: 1.0, lipX: cx + (L - xb - arc) * k, lipY: cy - R0 * k };
+  }
+  function wallPoints(G, A) {
+    const N = A.length, dx = G.L / N, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const s = Math.min(G.L, i * dx), P = G.at(s);
+      const a = A[Math.min(N - 1, i)], d = 2 * Math.sqrt(Math.max(a, 0) / Math.PI);
+      // ใกล้ริมฝีปาก: ช่องเปิดอยู่กึ่งกลาง (ปากบนและล่างขยับทั้งคู่)
+      const wl = Math.max(0, Math.min(1, (s - (G.L - 2.2)) / 1.2));
+      const off = G.w0 * (1 - wl) + (d / 2) * wl;
+      pts.push({ s, P, fx: P.x + P.nx * off * G.k, fy: P.y + P.ny * off * G.k, tx: P.x + P.nx * (off - d) * G.k, ty: P.y + P.ny * (off - d) * G.k, d });
+    }
+    return pts;
+  }
+
+  const sag = $('sag'), sc = sag.getContext('2d');
+  function sizeCanvas(cv, w, h) { cv.width = w * DPR; cv.height = h * DPR; cv.style.aspectRatio = w + '/' + h; cv.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0); }
+
+  // อนุภาคลม
+  const NP = 260, parts = [];
+  for (let i = 0; i < NP; i++) parts.push({ s: Math.random() * 17, u: Math.random() - 0.5, nas: false, sn: 0, jx: 0, jy: 0 });
+
+  function drawSag(dt) {
+    const s = S(), G = geom(s.L), A = s.A, N = s.N, p = s.p, d = s.d;
+    const pts = wallPoints(G, A);
+    const c = sc; c.clearRect(0, 0, SAG.W, SAG.H);
+    const css = getComputedStyle(document.documentElement);
+    const skin = css.getPropertyValue('--skin').trim(), tissue = css.getPropertyValue('--tissue').trim(), ink = css.getPropertyValue('--ink').trim();
+    const air = css.getPropertyValue('--air').trim(), tongue = css.getPropertyValue('--tongue').trim(), muted = css.getPropertyValue('--muted').trim();
+    // ศีรษะ (ภาพสื่อความหมาย ไม่ใช่กายวิภาคแม่นยำ)
+    const lx = G.lipX, ly = G.lipY;
+    c.fillStyle = skin; c.beginPath();
+    c.moveTo(120, 520); c.bezierCurveTo(115, 400, 60, 300, 70, 190); c.bezierCurveTo(80, 70, 200, 10, 320, 14);
+    c.bezierCurveTo(410, 18, lx + 30, 50, lx + 40, 110); c.lineTo(lx + 78, ly - 62); c.quadraticCurveTo(lx + 84, ly - 44, lx + 52, ly - 40);
+    c.lineTo(lx + 40, ly - 26); c.lineTo(lx + 44, ly + 26); c.bezierCurveTo(lx + 40, ly + 70, lx + 10, ly + 96, lx - 30, ly + 104);
+    c.bezierCurveTo(lx - 80, ly + 110, 330, ly + 140, 300, 520); c.closePath(); c.fill();
+    // เนื้อเยื่อรอบท่อ
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.strokeStyle = tissue; c.lineWidth = 26; c.beginPath();
+    pts.forEach((q, i) => (i ? c.lineTo(q.fx + q.P.nx * 12, q.fy + q.P.ny * 12) : c.moveTo(q.fx + q.P.nx * 12, q.fy + q.P.ny * 12))); c.stroke();
+    // ลิ้น + ขากรรไกร
+    c.fillStyle = tongue; c.beginPath();
+    const i0 = Math.round((1.6 / G.L) * N);
+    c.moveTo(pts[i0].tx, pts[i0].ty);
+    for (let i = i0; i < pts.length - 3; i++) c.lineTo(pts[i].tx, pts[i].ty);
+    const e = pts[pts.length - 4];
+    c.lineTo(e.tx, e.ty + 26); c.lineTo(lx - 40, ly + 80); c.lineTo(pts[i0].tx + 40, pts[i0].ty + 10); c.closePath(); c.fill();
+    // โพรงจมูก
+    const v = s.v, PV = pts[v], an = Math.max(0, s.AnCur);
+    const nasalPath = nasalCenter(G, PV);
+    c.strokeStyle = tissue; c.lineWidth = 24; strokePath(c, nasalPath);
+    c.strokeStyle = an > 0.02 ? air : css.getPropertyValue('--airclosed').trim(); c.lineWidth = 12; strokePath(c, nasalPath);
+    // อากาศในท่อ: สีตามความดัน (ต้นน้ำของจุดตีบ)
+    const Po = d.Po / VT.CMH2O, cidx = s.cons.idx;
+    c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.fx, q.fy) : c.moveTo(q.fx, q.fy)));
+    for (let i = pts.length - 1; i >= 0; i--) c.lineTo(pts[i].tx, pts[i].ty);
+    c.closePath(); c.fillStyle = air; c.fill();
+    if (Po > 0.3) {
+      c.save(); c.clip();
+      const q = pts[Math.min(pts.length - 1, cidx)];
+      c.fillStyle = `rgba(214,69,65,${Math.min(0.55, Po / 14)})`;
+      c.beginPath(); pts.slice(0, cidx + 1).forEach((w, i) => (i ? c.lineTo(w.fx, w.fy) : c.moveTo(w.fx, w.fy)));
+      for (let i = cidx; i >= 0; i--) c.lineTo(pts[i].tx, pts[i].ty); c.closePath(); c.fill();
+      c.restore();
+    }
+    // ผนังคงที่ (เพดาน/ผนังคอหอย) และผิวลิ้น
+    c.strokeStyle = ink; c.lineWidth = 2;
+    c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.fx, q.fy) : c.moveTo(q.fx, q.fy))); c.stroke();
+    c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.tx, q.ty) : c.moveTo(q.tx, q.ty))); c.stroke();
+    // เพดานอ่อน (ลิ้นไก่) — บานพับ
+    const ang = -0.2 - Math.min(1, an / 0.8) * 1.0;
+    c.save(); c.translate(PV.fx + 10, PV.fy - 2); c.rotate(ang);
+    c.fillStyle = css.getPropertyValue('--velum').trim(); c.beginPath(); c.ellipse(-12, 6, 18, 6, 0.9, 0, Math.PI * 2); c.fill(); c.restore();
+    // ฟัน
+    const tq = pts[Math.round(((G.L - 1.5) / G.L) * N)];
+    c.fillStyle = '#fbfbf6'; c.strokeStyle = muted; c.lineWidth = 1;
+    roundRect(c, tq.fx - 5, tq.fy - 2, 9, 14, 3); roundRect(c, tq.tx - 5, tq.ty - 12, 9, 13, 3);
+    // ริมฝีปาก
+    const last = pts[pts.length - 1], prot = (p.lipL - 1) * G.k * 0.8;
+    c.fillStyle = css.getPropertyValue('--lip').trim();
+    roundRect(c, lx - 14, last.fy - 18, 40 + prot, 18, 9, true);
+    roundRect(c, lx - 14, last.ty, 40 + prot, 18, 9, true);
+    // อนุภาคลม
+    drawParticles(c, G, pts, dt, nasalPath);
+    // เส้นเสียง (มุมมองจากด้านบน)
+    drawGlottis(c, 34, 440, p, d);
+    // ป้ายชื่อ
+    c.fillStyle = muted; c.font = '12px system-ui, sans-serif';
+    const lab = (t, x, y) => c.fillText(t, x, y);
+    lab('กล่องเสียง', 222, 470); lab('คอหอย', 150, 360);
+    lab('เพดานอ่อน', PV.fx - 70, PV.fy - 28); lab('โพรงจมูก', nasalPath[nasalPath.length - 1].x - 110, nasalPath[nasalPath.length - 1].y - 16);
+    lab('เพดานแข็ง', lx - 110, ly - 40); lab('ลิ้น', lx - 120, ly + 40); lab('ริมฝีปาก', lx + 14, ly + 62);
+    // ความยาวช่องเสียง
+    c.fillText('ความยาวช่องเสียง ' + s.L.toFixed(1) + ' cm · ' + N + ' ท่อน', 12, 18);
+  }
+  function nasalCenter(G, PV) {
+    const x0 = PV.fx + 4, y0 = PV.fy - 4, x1 = G.lipX + 48, y1 = G.lipY - 58;
+    const K = [[x0, y0], [x0 + 14, y0 - 40], [x0 + 60, y0 - 52], [x1 - 40, y1 - 18], [x1, y1]];
+    const pts = [];
+    for (let j = 0; j < K.length - 1; j++) for (let t = 0; t < 1; t += 0.2) pts.push({ x: K[j][0] + (K[j + 1][0] - K[j][0]) * t, y: K[j][1] + (K[j + 1][1] - K[j][1]) * t });
+    pts.push({ x: x1, y: y1 });
+    return pts;
+  }
+  function strokePath(c, P) { c.beginPath(); P.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.stroke(); }
+  function roundRect(c, x, y, w, h, r, fillOnly) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    c.fill(); if (!fillOnly) c.stroke();
+  }
+  function drawGlottis(c, x, y, p, d) {
+    const css = getComputedStyle(document.documentElement);
+    c.save(); c.translate(x, y);
+    c.fillStyle = css.getPropertyValue('--card').trim(); c.strokeStyle = css.getPropertyValue('--line').trim();
+    c.beginPath(); c.arc(0, 0, 28, 0, Math.PI * 2); c.fill(); c.stroke();
+    const vis = Math.max(0, p.Agab) * (1 - Math.max(0, Math.min(1, p.gstop))) + d.voice * 0.12 * (0.5 + 0.5 * Math.sin(performance.now() / 70));
+    const gap = Math.min(16, vis * 60);
+    c.strokeStyle = css.getPropertyValue('--fold').trim(); c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-2, -18); c.lineTo(-2 - gap, 16); c.moveTo(2, -18); c.lineTo(2 + gap, 16); c.stroke();
+    c.fillStyle = css.getPropertyValue('--muted').trim(); c.font = '11px system-ui'; c.textAlign = 'center';
+    c.fillText(d.voice > 0.5 ? 'สั่น (มีเสียง)' : vis > 0.15 ? 'เปิด (ลมผ่าน)' : p.gstop > 0.5 ? 'ปิดสนิท' : 'ไม่สั่น', 0, 44);
+    c.restore();
+  }
+  function drawParticles(c, G, pts, dt, nasalPath) {
+    const s = S(), d = s.d, A = s.A, N = s.N, dx = G.L / N;
+    const Q = d.Uo * 1e6; // cm^3/s
+    const cidx = s.cons.idx, sC = (cidx + 1) * dx, an = Math.max(0, s.AnCur);
+    const nOral = d.noiseC, nGl = d.noiseG;
+    const slow = 1 / 90;
+    const css = getComputedStyle(document.documentElement);
+    const cAir = css.getPropertyValue('--particle').trim(), cTurb = css.getPropertyValue('--turb').trim();
+    for (const q of parts) {
+      if (q.nas) {
+        const v = Math.min(0.6, (Q * an / Math.max(an + s.cons.area, 1e-3)) / 1.2 * slow * dt);
+        q.sn += v / 11;
+        if (q.sn >= 1 || an < 0.01) { q.nas = false; q.s = 0; q.sn = 0; }
+        const k = Math.max(0, Math.min(nasalPath.length - 1, Math.floor(q.sn * (nasalPath.length - 1))));
+        const P = nasalPath[k];
+        c.fillStyle = cAir; c.beginPath(); c.arc(P.x + q.u * 6, P.y + q.u * 3, 1.8, 0, 7); c.fill();
+        continue;
+      }
+      if (!(q.s >= 0) || q.s > G.L) q.s = 0;
+      const i = Math.min(N - 1, Math.floor(q.s / dx));
+      const a = Math.max(A[i], 0.02);
+      let v = Math.min(0.45, (Q / a) * slow) * dt * (0.85 + 0.3 * Math.random());
+      const ahead = A[Math.min(N - 1, i + 1)];
+      if (ahead < 0.015 && Q < 5) v = 0;          // ปิดสนิท: ลมกองอยู่ต้นน้ำ (ความดันสะสม)
+      q.s += v;
+      if (i === s.v && an > 0.02 && Math.random() < (an / (an + Math.max(s.cons.area, 0.05))) * 0.3) { q.nas = true; q.sn = 0; }
+      if (q.s >= G.L) { if (Q > 2) { q.s = (q.s - G.L) % 1 + Math.random() * 0.3; q.u = Math.random() - 0.5; } else q.s = G.L - 0.01; }
+      if (!(q.s >= 0)) q.s = 0;
+      const w = pts[Math.max(0, Math.min(pts.length - 1, Math.floor(q.s / dx)))];
+      let turb = 0;
+      if (q.s > sC && q.s < sC + 2.5) turb = nOral;
+      if (q.s < 1.5) turb = Math.max(turb, nGl);
+      q.jx = q.jx * 0.6 + (Math.random() - 0.5) * turb * 9; q.jy = q.jy * 0.6 + (Math.random() - 0.5) * turb * 9;
+      const x = w.tx + (w.fx - w.tx) * (0.5 + q.u * 0.8) + q.jx, y = w.ty + (w.fy - w.ty) * (0.5 + q.u * 0.8) + q.jy;
+      c.fillStyle = turb > 0.08 ? cTurb : cAir;
+      c.beginPath(); c.arc(x, y, turb > 0.08 ? 2.2 : 1.8, 0, 7); c.fill();
+    }
+  }
+
+  // ---------------------------------------------------------------- กราฟ
+  const areaCv = $('area'), specCv = $('spec'), fchart = $('fchart'), tl = $('timeline');
+  let staticDirty = true, lastFormants = [], lastMag = null;
+  const SPEC_F = (() => { const a = []; for (let f = 50; f <= 5000; f += 12.5) a.push(f); return Float64Array.from(a); })();
+
+  function updateStatic() {
+    const s = S();
+    const p = Object.assign({}, s.p);
+    const A = VT.areaFunction(p, s.N, s.L);
+    lastMag = VT.transfer(A, s.L, Math.max(0, p.An), s.nasal, SPEC_F);
+    lastFormants = VT.peaks(SPEC_F, lastMag, 4);
+    staticDirty = false;
+  }
+  function axes(c, W, H, m) { c.clearRect(0, 0, W, H); }
+  function drawArea() {
+    const s = S(), c = areaCv.getContext('2d'), W = 560, H = 170, m = { l: 40, r: 10, t: 16, b: 30 };
+    const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink').trim(), muted = css.getPropertyValue('--muted').trim(), line = css.getPropertyValue('--line').trim();
+    axes(c, W, H);
+    const N = s.N, A = s.A, maxA = 10, pw = (W - m.l - m.r) / N;
+    c.strokeStyle = line; c.lineWidth = 1; c.font = '11px system-ui'; c.fillStyle = muted;
+    for (const a of [0, 2, 4, 6, 8, 10]) { const y = H - m.b - (a / maxA) * (H - m.t - m.b); c.beginPath(); c.moveTo(m.l, y); c.lineTo(W - m.r, y); c.stroke(); c.fillText(a, 14, y + 4); }
+    c.fillText('cm²', 6, 12);
+    const cidx = s.cons.idx;
+    for (let i = 0; i < N; i++) {
+      const h = (Math.min(A[i], maxA) / maxA) * (H - m.t - m.b);
+      c.fillStyle = i === cidx ? css.getPropertyValue('--accent2').trim() : css.getPropertyValue('--accent').trim();
+      const x = m.l + i * pw;
+      c.beginPath(); c.roundRect ? c.roundRect(x + 1, H - m.b - h, pw - 2, h, [2, 2, 0, 0]) : c.rect(x + 1, H - m.b - h, pw - 2, h); c.fill();
+    }
+    const xv = m.l + s.v * pw;
+    c.strokeStyle = ink; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(xv, m.t); c.lineTo(xv, H - m.b); c.stroke(); c.setLineDash([]);
+    c.fillStyle = muted; c.fillText('ทางแยกจมูก', xv + 4, m.t + 10);
+    c.fillText('กล่องเสียง', m.l, H - 10); c.textAlign = 'right'; c.fillText('ริมฝีปาก →', W - m.r, H - 10); c.textAlign = 'center';
+    c.fillText('ระยะจากกล่องเสียง (' + s.L.toFixed(1) + ' cm)', W / 2, H - 10); c.textAlign = 'left';
+  }
+  function drawSpec() {
+    if (staticDirty) updateStatic();
+    const c = specCv.getContext('2d'), W = 560, H = 210, m = { l: 40, r: 10, t: 14, b: 30 };
+    const css = getComputedStyle(document.documentElement), muted = css.getPropertyValue('--muted').trim(), line = css.getPropertyValue('--line').trim();
+    c.clearRect(0, 0, W, H);
+    const fx = (f) => m.l + (f / 5000) * (W - m.l - m.r), dbTop = 10, dbBot = -50;
+    const fy = (db) => m.t + ((dbTop - db) / (dbTop - dbBot)) * (H - m.t - m.b);
+    c.strokeStyle = line; c.fillStyle = muted; c.font = '11px system-ui'; c.lineWidth = 1;
+    for (let f = 0; f <= 5000; f += 1000) { c.beginPath(); c.moveTo(fx(f), m.t); c.lineTo(fx(f), H - m.b); c.stroke(); c.fillText(f / 1000 + 'k', fx(f) - 6, H - 12); }
+    for (let db = -40; db <= 0; db += 20) { c.beginPath(); c.moveTo(m.l, fy(db)); c.lineTo(W - m.r, fy(db)); c.stroke(); c.fillText(db, 10, fy(db) + 4); }
+    c.fillText('dB', 10, 12); c.fillText('Hz', W - 24, H - 12);
+    // live FFT
+    if (analyser) {
+      const buf = new Float32Array(analyser.frequencyBinCount); analyser.getFloatFrequencyData(buf);
+      const bin = ctx.sampleRate / analyser.fftSize;
+      c.strokeStyle = css.getPropertyValue('--live').trim(); c.lineWidth = 1; c.beginPath();
+      let st = false;
+      for (let i = 1; i < buf.length && i * bin <= 5000; i++) { const x = fx(i * bin), y = fy(Math.max(dbBot, buf[i] + 45)); if (!st) { c.moveTo(x, y); st = true; } else c.lineTo(x, y); }
+      c.stroke();
+    }
+    // transfer function
+    let mx = -Infinity; const db = Array.from(lastMag, (v) => 20 * Math.log10(v + 1e-12)); db.forEach((v) => (mx = Math.max(mx, v)));
+    c.strokeStyle = css.getPropertyValue('--accent').trim(); c.lineWidth = 2; c.beginPath();
+    db.forEach((v, i) => { const x = fx(SPEC_F[i]), y = fy(Math.max(dbBot, v - mx)); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+    c.fillStyle = css.getPropertyValue('--ink').trim(); c.font = '600 12px system-ui';
+    lastFormants.slice(0, 3).forEach((f, i) => {
+      c.strokeStyle = css.getPropertyValue('--accent2').trim(); c.setLineDash([2, 3]); c.beginPath(); c.moveTo(fx(f), m.t); c.lineTo(fx(f), H - m.b); c.stroke(); c.setLineDash([]);
+      c.fillText('F' + (i + 1) + ' ' + f.toFixed(0), fx(f) + 3, m.t + 12 + i * 14);
+    });
+  }
+  function drawFchart() {
+    const c = fchart.getContext('2d'), W = 380, H = 330, m = { l: 44, r: 14, t: 22, b: 34 };
+    const css = getComputedStyle(document.documentElement), muted = css.getPropertyValue('--muted').trim(), line = css.getPropertyValue('--line').trim(), ink = css.getPropertyValue('--ink').trim();
+    c.clearRect(0, 0, W, H);
+    const F2a = 2600, F2b = 550, F1a = 180, F1b = 950;
+    const X = (f2) => m.l + ((F2a - f2) / (F2a - F2b)) * (W - m.l - m.r), Y = (f1) => m.t + ((f1 - F1a) / (F1b - F1a)) * (H - m.t - m.b);
+    c.strokeStyle = line; c.fillStyle = muted; c.font = '11px system-ui'; c.lineWidth = 1;
+    for (let f = 2500; f >= 600; f -= 500) { c.beginPath(); c.moveTo(X(f), m.t); c.lineTo(X(f), H - m.b); c.stroke(); c.fillText(f, X(f) - 12, H - 18); }
+    for (let f = 200; f <= 900; f += 100) { c.beginPath(); c.moveTo(m.l, Y(f)); c.lineTo(W - m.r, Y(f)); c.stroke(); c.fillText(f, 12, Y(f) + 4); }
+    c.fillText('← F2 (หน้า)                (หลัง) →', m.l + 60, H - 4);
+    c.fillText('F1 (Hz) ↓ ลิ้นต่ำลง', 6, 12);
+    const T = scaledTargets();
+    c.font = '600 13px system-ui';
+    for (const [v, t] of Object.entries(T)) {
+      c.fillStyle = css.getPropertyValue('--target').trim(); c.beginPath(); c.arc(X(t[1]), Y(t[0]), 5, 0, 7); c.fill();
+      c.fillStyle = ink; c.fillText(v + ' ' + TH[v], X(t[1]) + 7, Y(t[0]) + 4);
+    }
+    if (autotuneAnim && autotuneAnim.trail.length) {
+      c.strokeStyle = css.getPropertyValue('--accent2').trim(); c.lineWidth = 1.5; c.beginPath();
+      autotuneAnim.trail.forEach(([f1, f2], i) => (i ? c.lineTo(X(f2), Y(f1)) : c.moveTo(X(f2), Y(f1)))); c.stroke();
+    }
+    const F = lastFormants;
+    if (F.length >= 2) {
+      c.strokeStyle = css.getPropertyValue('--accent').trim(); c.lineWidth = 3;
+      c.beginPath(); c.arc(X(F[1]), Y(F[0]), 8, 0, 7); c.stroke();
+      c.fillStyle = ink; c.font = '12px system-ui'; c.fillText('ตอนนี้', X(F[1]) - 16, Y(F[0]) - 12);
+    }
+    fchart._map = { X, Y, T };
+  }
+  fchart.addEventListener('click', (e) => {
+    const r = fchart.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 380, y = ((e.clientY - r.top) / r.height) * 330;
+    const M = fchart._map; if (!M) return;
+    let best = null, bd = 1e9;
+    for (const [v, t] of Object.entries(M.T)) { const d = Math.hypot(M.X(t[1]) - x, M.Y(t[0]) - y); if (d < bd) { bd = d; best = v; } }
+    if (best && bd < 40) { $('atVowel').value = best; autotune(best); }
+  });
+
+  function drawTimeline() {
+    const c = tl.getContext('2d'), W = 900, H = 190, m = { l: 44, r: 10, t: 14, b: 44 };
+    const css = getComputedStyle(document.documentElement), muted = css.getPropertyValue('--muted').trim(), line = css.getPropertyValue('--line').trim(), ink = css.getPropertyValue('--ink').trim();
+    c.clearRect(0, 0, W, H);
+    const seq = currentSeq; if (!seq) return;
+    const T = seq.dur, X = (t) => m.l + (t / T) * (W - m.l - m.r);
+    const base = +$('seqF0').value, fmin = base * 0.6, fmax = base * 1.45;
+    const Y = (f) => m.t + ((Math.log(fmax) - Math.log(f)) / (Math.log(fmax) - Math.log(fmin))) * (H - m.t - m.b);
+    c.font = '11px system-ui'; c.fillStyle = muted; c.strokeStyle = line;
+    for (const k of [0.7, 1, 1.3]) { const f = base * k; c.beginPath(); c.moveTo(m.l, Y(f)); c.lineTo(W - m.r, Y(f)); c.stroke(); c.fillText(f.toFixed(0), 8, Y(f) + 4); }
+    c.fillText('F0 Hz', 4, 10);
+    // ช่วงเสียง
+    for (const sg of seq.segs) {
+      if (!sg.lab) continue;
+      const x0 = X(sg.t0), x1 = X(sg.t0 + sg.d);
+      c.fillStyle = sg.st ? css.getPropertyValue('--segV').trim() : css.getPropertyValue('--segC').trim();
+      c.fillRect(x0, H - m.b + 4, Math.max(1, x1 - x0 - 1), 18);
+      c.fillStyle = ink; c.font = '12px system-ui'; c.fillText(sg.lab, x0 + 3, H - m.b + 17);
+      if (sg.st !== undefined && sg.tone !== undefined && sg === seq.segs.find((z) => z.rs === sg.rs && z.st)) {
+        c.fillStyle = muted; c.font = '11px system-ui'; c.fillText(VT.TONES[sg.tone].name, x0 + 2, H - 6);
+      }
+    }
+    // เส้น F0 ตามแผน
+    c.strokeStyle = css.getPropertyValue('--target').trim(); c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath();
+    let first = true;
+    for (let t = 0; t <= T; t += 4) {
+      const sg = seq.segs.find((z) => t >= z.t0 && t < z.t0 + z.d); if (!sg || sg.breath || !sg.lab && !sg.st) { first = true; continue; }
+      let f;
+      if (sg.st) { const x = Math.max(0, Math.min(1, (t - sg.rs) / sg.rd)) * 4, k = Math.min(3, Math.floor(x)); f = sg.f0base * Math.pow(2, (sg.st[k] + (sg.st[k + 1] - sg.st[k]) * (x - k)) / 12); }
+      else f = sg.f0a || base;
+      first ? c.moveTo(X(t), Y(f)) : c.lineTo(X(t), Y(f)); first = false;
+    }
+    c.stroke(); c.setLineDash([]);
+    // F0 ที่เกิดจริงในเครื่องสังเคราะห์ (เฉพาะช่วงที่เส้นเสียงสั่น)
+    c.strokeStyle = css.getPropertyValue('--accent').trim(); c.lineWidth = 2.5; c.beginPath(); first = true;
+    for (const [t, f, v] of f0Trace) { if (v < 0.5) { first = true; continue; } first ? c.moveTo(X(t), Y(f)) : c.lineTo(X(t), Y(f)); first = false; }
+    c.stroke();
+    if (S().seq) { const t = S().seqT * 1000; c.strokeStyle = ink; c.lineWidth = 1; c.beginPath(); c.moveTo(X(t), m.t); c.lineTo(X(t), H - m.b); c.stroke(); }
+  }
+
+  // ---------------------------------------------------------------- ตัวเลขสด
+  function readouts() {
+    const s = S(), d = s.d;
+    const fmt = (x, n) => (isFinite(x) ? x.toFixed(n) : '–');
+    $('r_po').textContent = fmt(d.Po / VT.CMH2O, 1);
+    $('r_u').textContent = fmt(d.Uo * 1e3, 2);
+    $('r_re').textContent = fmt(d.ReC, 0);
+    $('r_reg').textContent = fmt(d.ReG, 0);
+    $('r_turb').textContent = d.ReC > VT.RE_CRIT ? 'ปั่นป่วน' : 'ราบเรียบ';
+    $('r_turb').className = d.ReC > VT.RE_CRIT ? 'warm' : '';
+    $('r_voice').textContent = d.voice > 0.5 ? 'สั่น ✓' : 'ไม่สั่น';
+    $('r_ca').textContent = fmt(s.cons.area, 2);
+    $('r_f').textContent = lastFormants.slice(0, 3).map((f) => f.toFixed(0)).join(' / ');
+    $('r_seg').textContent = s.seq ? (d.seg || '…') : sustain ? 'ค้างท่า' : 'เงียบ';
+  }
+
+  // ---------------------------------------------------------------- loop
+  let lastT = performance.now(), frame = 0, lastSynthTime = -1, stall = 0;
+  function loop(t) {
+    t = performance.now();
+    const dt = Math.max(0, Math.min(3, (t - lastT) / 16.67)); lastT = t; frame++;
+    if (!synth) { // ไม่มีเสียง: เดินแบบจำลองเงียบ ๆ เพื่อให้ภาพขยับ (ใช้ shadow)
+      shadow.setManual(manual);
+      for (let i = 0; i < 735; i++) shadow.tick();
+    } else {
+      // ถ้าเบราว์เซอร์ยังไม่ปล่อยเสียง (autoplay policy) ให้เดินแบบจำลองจาก loop นี้แทน ภาพจะได้ไม่ค้าง
+      if (synth.time === lastSynthTime) stall++; else stall = 0;
+      if (stall > 8) for (let i = 0, n = Math.round(synth.sr / 60); i < n; i++) synth.tick();
+      lastSynthTime = synth.time;
+    }
+    if (autotuneAnim && autotuneAnim.steps && frame % 2 === 0) stepAutotune();
+    const s = S();
+    if (s.seq) {
+      f0Trace.push([s.seqT * 1000, s.d.f0, s.d.voice]);
+      setSliders(s.p); staticDirty = true;
+    } else if (currentSeq && seqStart > 0) {
+      seqStart = 0; setSliders(manual);
+    }
+    if (frame % 3 === 0 || staticDirty) updateStatic();
+    drawSag(dt); drawArea(); drawSpec(); drawFchart(); drawTimeline(); readouts();
+  }
+  function raf(t) { loop(t); requestAnimationFrame(raf); }
+  // สำรอง: ถ้า requestAnimationFrame หยุด (แท็บพื้นหลัง/เบราว์เซอร์แบบ headless) ให้เดินต่อด้วย timer
+  setInterval(() => { if (performance.now() - lastT > 120) loop(performance.now()); }, 60);
+
+  // ---------------------------------------------------------------- init
+  function init() {
+    sizeCanvas(sag, SAG.W, SAG.H); sizeCanvas(areaCv, 560, 170); sizeCanvas(specCv, 560, 210); sizeCanvas(fchart, 380, 330); sizeCanvas(tl, 900, 190);
+    buildSliders(); buildButtons(); buildSeq();
+    const at = $('atVowel');
+    for (const v of Object.keys(VT.THAI_VOWEL_TARGETS)) { const o = document.createElement('option'); o.value = v; o.textContent = v + ' ' + TH[v]; at.appendChild(o); }
+    $('atBtn').onclick = () => autotune(at.value);
+    $('audioBtn').onclick = startAudio;
+    $('sustainBtn').onclick = () => setSustain(!sustain);
+    $('tractLen').onchange = (e) => { Lcm = +e.target.value; rebuildSynth(); };
+    applyManual(Object.assign({}, VT.VOWEL_PRESETS.a));
+    requestAnimationFrame(raf);
+    window.__vt = { S, manual, applyManual, setSustain, autotune, compileUI };
+    // ลิงก์สาธิต เช่น #demo=autotune:i , #demo=play:2 , #demo=hold:s , #demo=vowel:u
+    const m = location.hash.match(/demo=(\w+):?([^&]*)/);
+    if (m) setTimeout(() => {
+      const [, kind, arg] = m;
+      if (kind === 'autotune') { $('atVowel').value = decodeURIComponent(arg); autotune(decodeURIComponent(arg)); }
+      if (kind === 'vowel') { applyManual(Object.assign({}, VT.VOWEL_PRESETS[decodeURIComponent(arg)])); manual.Ps = psSet; sustain = true; pushManual(); }
+      if (kind === 'hold') { [...$('consBtns').children].find((b) => b.querySelector('b').textContent === decodeURIComponent(arg)).click(); }
+      if (kind === 'play') { $('seqPreset').value = arg || 0; $('seqText').value = PRESETS[arg || 0][1]; previewSeq(); const c = compileUI(); f0Trace = []; shadow.play(c); seqStart = performance.now(); }
+    }, 300);
+  }
+  init();
+})();
+</script>
+</body></html>
