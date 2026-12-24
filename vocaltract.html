@@ -128,7 +128,7 @@
     <button id="wavBtn">⬇ บันทึก WAV</button>
   </div>
   <canvas id="timeline"></canvas>
-  <div class="legend"><span><i style="background:var(--target)"></i>เส้นวรรณยุกต์ตามแผน</span><span><i style="background:var(--accent)"></i>F0 ที่เส้นเสียงจำลองสั่นจริง (มีช่วงหายตอนพยัญชนะไม่ก้อง)</span></div>
+  <div class="legend"><span><i style="background:var(--target)"></i>เส้นวรรณยุกต์ตามแผน (เฉลี่ยจากเสียงคนไทยจริง · จางในช่วงพยัญชนะไม่ก้อง)</span><span><i style="background:var(--accent)"></i>F0 ที่เส้นเสียงจำลองสั่นจริง</span></div>
   <p class="note">รูปแบบ: แยกพยางค์ด้วยจุดหรือเว้นวรรค ใส่เลขวรรณยุกต์ท้ายพยางค์ (0 สามัญ · 1 เอก · 2 โท · 3 ตรี · 4 จัตวา) และใช้ <code>ː</code> หรือพิมพ์สระซ้ำ (<code>aa</code>) สำหรับสระยาว ·
     พยัญชนะที่ใช้ได้: <code>p pʰ b t tʰ d k kʰ ʔ tɕ tɕʰ m n ŋ f s h l r w j</code> (พิมพ์ <code>ph th kh ch c ng</code> ก็ได้) ·
     สระ: <code>i e ɛ ɨ ɤ a u o ɔ</code> รวมถึงสระประสม <code>ia ɨa ua</code></p>
@@ -206,7 +206,7 @@
     <li><b>เส้นเสียงไม่ได้สั่นเองตามฟิสิกส์</b> ใช้รูปพัลส์สำเร็จรูป แบบเต็มคือ two-mass model (Ishizaka &amp; Flanagan 1972) ที่ F0 คุณภาพเสียง (เสียงแหบ เสียงลม) และเกณฑ์การสั่นเกิดจากแรง</li>
     <li><b>ผนังไม่สั่น</b> ของจริงผนังนิ่มทำให้ F1 ตอนปิดปากไม่ต่ำกว่า ~180 Hz และเพิ่ม bandwidth</li>
     <li><b>แบบจำลองลิ้นหยาบ</b> (Stevens–House 3–5 พารามิเตอร์) สระหน้า เอ/แอ จึง F2 ต่ำไป 12–15% ของจริงควรใช้รูปทรงจาก MRI (เช่น Story 1996) หรือแบบจำลองลิ้นหลายจุด</li>
-    <li><b>ค่าเป้าสระและวรรณยุกต์เป็นค่าประมาณจากงานวิจัย</b> ไม่ใช่เสียงของคุณ ควรวัดจากเสียงที่อัดไว้แล้วแทนค่า</li>
+    <li><b>ค่าเป้าสระเป็นค่าประมาณจากงานวิจัย</b> ส่วนเส้นวรรณยุกต์เป็นค่าเฉลี่ยจากเสียงอ่านภาษาไทยใน FLEURS (คำพยางค์เดียว) ไม่ใช่เสียงของคุณ</li>
     <li>ขนาดเสียงซ่าเป็นสูตรกึ่งเชิงประจักษ์ที่ปรับค่าคงที่ให้เรียงถูก ยังไม่ได้แก้สมการ Navier–Stokes</li></ul>
   </details>
   <details><summary>8. เรื่อง Blender และการจำลองลมจริงแบบ 3 มิติ</summary>
@@ -246,7 +246,7 @@
 </div>
 
 <footer>แบบจำลองเขียนใหม่ทั้งหมดสำหรับโปรเจกต์นี้ (JavaScript ไม่ใช้ไลบรารีภายนอก) · เสียงทั้งหมดสร้างจากฟิสิกส์ของแบบจำลอง ไม่ใช่เสียงคนหรือ AI ·
-  ค่าเป้าสระและวรรณยุกต์เป็นค่าประมาณจากงานวิจัยที่อ้างถึง · <a href="https://github.com/swongsuddee/thai-tts-demo">source</a></footer>
+  ค่าเป้าสระเป็นค่าประมาณจากงานวิจัยที่อ้างถึง · เส้นวรรณยุกต์เฉลี่ยจาก FLEURS (CC BY 4.0) · <a href="https://github.com/swongsuddee/thai-tts-demo">source</a></footer>
 </main>
 <script>/* vt-core.js — แบบจำลองช่องเสียง (articulatory vocal tract) + ฟิสิกส์ลมและคลื่นเสียง
  * ใช้ร่วมกันทั้งในเบราว์เซอร์ (window.VT) และ node (require)
@@ -291,9 +291,10 @@
   // ความเร็วของแต่ละ articulator (rad/s) สำหรับระบบ 2nd-order critically damped (task dynamics)
   const OMEGA = {
     xc: 70, rc: 70, kc: 70, lipA: 140, lipL: 90, tipA: 160, tipX: 80, dorA: 130, dorX: 80,
-    An: 90, Agab: 110, gstop: 200, f0: 150, Ps: 150, vdot: 150, Cmul: 150
+    An: 90, Agab: 110, gstop: 200, f0: 200, Ps: 150, vdot: 150, Cmul: 150
   };
   const KEYS = Object.keys(DEFAULTS);
+  const LOGK = { lipA: 1, tipA: 1, dorA: 1 };
 
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
@@ -554,7 +555,26 @@
 
   // วรรณยุกต์ไทย: F0 เป็นเซมิโทนเทียบระดับกลาง 5 จุดตลอดช่วงสัมผัส (rhyme)
   // ปรับจากรูปทรงเฉลี่ยในงาน Abramson (1962, 1997) / Morén & Zsiga (2006) — ค่าประมาณ
+  const UNVOICED = new Set(['p', 't', 'k', 'pʰ', 'tʰ', 'kʰ', 'tɕ', 'tɕʰ', 's', 'f', 'h', 'ʔ']);
+  let F0_LEAD = 10;  // ms — ฝึกได้จาก f0fit/train_f0.js (คู่กับ OMEGA.f0 = 200)
+  // เส้น F0 ตามแผน ณ เวลา t (ms) — ใช้ทั้งสั่งเส้นเสียงและวาดเส้นประ
+  function planAt(seq, t) {
+    const segs = seq.segs; let i = 0; while (i < segs.length - 1 && t >= segs[i].t0 + segs[i].d) i++;
+    const sg = segs[i]; if (!sg) return null;
+    if (sg.st) { const x = clamp((t - sg.rs) / sg.rd, 0, 1) * 4, k = Math.min(3, Math.floor(x)); return sg.f0base * Math.pow(2, (sg.st[k] + (sg.st[k + 1] - sg.st[k]) * (x - k)) / 12); }
+    const fr = clamp((t - sg.t0) / sg.d, 0, 1), a = sg.f0a || sg.t.f0, b = sg.f0b || a;
+    return a + (b - a) * fr;
+  }
+  // วรรณยุกต์: เส้นเฉลี่ยจากเสียงคนจริง (FLEURS ไทย คำพยางค์เดียวที่มีช่วงหยุดหน้า-หลัง, n=18–144 ต่อวรรณยุกต์)
+  // หน่วยเซมิโทนเทียบค่ากลางของผู้พูด · ดู f0fit/fit_tones.py · ค่าจากตำรา (Abramson) เก็บไว้ใน TONES_LIT
   const TONES = {
+    0: { name: 'สามัญ', st: [-0.11, -0.43, -0.76, -1.01, -1.23] },
+    1: { name: 'เอก', st: [-0.32, -1.1, -1.78, -2.37, -2.72] },
+    2: { name: 'โท', st: [2.62, 2.81, 3.0, 2.88, 2.28] },
+    3: { name: 'ตรี', st: [-0.99, -1.32, -1.25, -0.95, -0.26] },
+    4: { name: 'จัตวา', st: [-1.27, -2.39, -3.02, -3.33, -2.17] }
+  };
+  const TONES_LIT = {
     0: { name: 'สามัญ', st: [0, -0.3, -0.6, -1.0, -1.4] },
     1: { name: 'เอก', st: [-1.2, -2.4, -3.4, -4.2, -4.8] },
     2: { name: 'โท', st: [2.2, 3.4, 3.0, 0.6, -3.6] },
@@ -647,7 +667,7 @@
       // onset: ท่าลิ้นของสระถัดไป (anticipatory coarticulation)
       for (const c of sy.onset) {
         const def = CONS[c];
-        def.on.forEach((ph, k) => segs.push({ d: ph.d / rate, t: Object.assign({}, base, vT, ph.t), lab: k ? '' : c, f0a: f0At(st0), f0b: f0At(st0) }));
+        def.on.forEach((ph, k) => segs.push({ d: ph.d / rate, t: Object.assign({}, base, vT, ph.t), lab: k ? '' : c, onset: true, unvoiced: UNVOICED.has(c) }));
       }
       // rhyme: สระ (+ ตัวสะกด) รับเส้น F0 ของวรรณยุกต์
       const rhyme = [];
@@ -659,7 +679,7 @@
       for (const c of sy.coda) {
         const def = CONS[c];
         const phs = def.coda || def.on;
-        phs.forEach((ph, k) => rhyme.push({ d: ph.d, t: Object.assign({}, base, vLast, ph.t), lab: k ? '' : c + (def.coda ? '̚' : ''), coda: true }));
+        phs.forEach((ph, k) => rhyme.push({ d: ph.d, t: Object.assign({}, base, vLast, ph.t), lab: k ? '' : c + (def.coda ? '̚' : ''), coda: true, unvoiced: UNVOICED.has(c) }));
       }
       if (last) rhyme.forEach((r) => (r.d *= 1.15));
       const tot = rhyme.reduce((a, r) => a + r.d, 0);
@@ -676,7 +696,19 @@
     const lastT = segs[segs.length - 1].t;
     segs.push({ d: 180, t: Object.assign({}, lastT, { Ps: 0, Agab: 0.25, gstop: 0 }), lab: '', f0a: segs[segs.length - 1].f0b, f0b: segs[segs.length - 1].f0b * 0.9 });
     let t = 0;
-    for (const s of segs) { s.t0 = t; t += s.d; s.t.f0 = s.f0a || f0base; }
+    for (const s of segs) { s.t0 = t; t += s.d; }
+    // F0 ในพยัญชนะต้น: เปลี่ยนต่อเนื่องจากท้ายพยางค์ก่อน → ต้นวรรณยุกต์ถัดไป (คนจริงไม่กระโดดทันที)
+    for (let i = 0; i < segs.length; i++) {
+      if (!segs[i].onset) continue;
+      let j = i; while (j < segs.length && segs[j].onset) j++;
+      const nxt = segs[j], prv = segs[i - 1];
+      const fb = nxt && nxt.f0a ? nxt.f0a : f0base, fa = prv && !prv.breath && prv.f0b ? prv.f0b : fb;
+      const T0 = segs[i].t0, T1 = nxt ? nxt.t0 : T0 + 1;
+      for (let k = i; k < j; k++) { const a = (segs[k].t0 - T0) / (T1 - T0), b = (segs[k].t0 + segs[k].d - T0) / (T1 - T0); segs[k].f0a = fa + (fb - fa) * a; segs[k].f0b = fa + (fb - fa) * b; }
+      i = j - 1;
+    }
+    segs[0].f0a = segs[0].f0b = (segs[1] && segs[1].f0a) || f0base;
+    for (const s of segs) s.t.f0 = s.f0a || f0base;
     for (const s of segs) if (s.rhyme) { s.rs = s.rhyme[0].t0; s.rd = s.rhyme.reduce((a, r) => a + r.d, 0); }
     for (const s of segs) delete s.rhyme;
     return { segs, dur: t, syllables: parsed };
@@ -737,10 +769,9 @@
         if (i !== this.segI) { this.segI = i; if (this.onSegment) this.onSegment(i, sg); }
         tgt = Object.assign({}, sg.t);
         const fr = clamp((tms - sg.t0) / sg.d, 0, 1);
-        if (sg.st) { // เส้นวรรณยุกต์ 5 จุด ประเมินตามสัดส่วนเวลาใน rhyme
-          const x = clamp((tms - sg.rs) / sg.rd, 0, 1) * 4, k = Math.min(3, Math.floor(x));
-          tgt.f0 = sg.f0base * Math.pow(2, (sg.st[k] + (sg.st[k + 1] - sg.st[k]) * (x - k)) / 12);
-        } else tgt.f0 = (sg.f0a || tgt.f0) + ((sg.f0b || sg.f0a || tgt.f0) - (sg.f0a || tgt.f0)) * fr;
+        // คำสั่ง F0 = เส้นตามแผนล่วงหน้า F0_LEAD ms ชดเชยความหน่วงของกล่องเสียง (ค่าที่ฝึกได้ ดู f0fit/train_f0.js)
+        const fp = planAt(this.seq, tms + (this.f0lead ?? F0_LEAD));
+        if (fp) tgt.f0 = fp;
         this.d.seg = sg.lab || this.d.seg;
         this.seqT += this.dtb;
         if (tms > this.seq.dur + 60) { this.seq = null; this.manual.Ps = 0; }
@@ -748,8 +779,13 @@
       // task dynamics: critically damped 2nd order
       const dt = this.dtb;
       for (const k of KEYS) {
-        const w = OMEGA[k], x = this.p[k], v = this.vel[k];
+        const w = OMEGA[k] * (this.wmul ? this.wmul[k] || 1 : 1), x = this.p[k], v = this.vel[k];
         const tv = tgt[k] === undefined ? DEFAULTS[k] : tgt[k];
+        if (this.logDyn && LOGK[k]) { // พลวัตในปริภูมิ log(พื้นที่): ลิ้น/ปากเคลื่อนเป็น "ระยะ" ไม่ใช่พื้นที่ — เข้าใกล้ช่องแคบได้เร็วจริง
+          const fx = Math.log(Math.max(x, -0.45) + 0.5), ft = Math.log(Math.max(tv, -0.45) + 0.5);
+          const nv = v + dt * (w * w * (ft - fx) - 2 * w * v);
+          this.vel[k] = nv; this.p[k] = Math.exp(fx + dt * nv) - 0.5; continue;
+        }
         const nv = v + dt * (w * w * (tv - x) - 2 * w * v);
         this.vel[k] = nv; this.p[k] = x + dt * nv;
       }
@@ -816,7 +852,7 @@
       const nG = ReG > RE_CRIT ? Math.min(1.0, ((ReG * ReG - RC2) / 2.5e8) * 0.5) : 0;
       // สเปกตรัมแหล่งเสียงซ่า: ตัดความถี่สูงที่ fc ≈ 0.25·v/D (สเกล Strouhal) — ช่องแคบ+ลมเร็ว → เสียงซ่าแหลมขึ้น
       const w1 = this.rand(), w2 = this.rand();
-      const fcC = clamp((0.25 * vC) / Math.max(Dc, 1e-4), 300, 7000), aC = 1 - Math.exp((-2 * Math.PI * fcC) / this.sr);
+      const fcC = clamp(((0.25 * (this.nFmul || 1)) * vC) / Math.max(Dc, 1e-4), 300, this.nFmul ? 10000 : 7000), aC = 1 - Math.exp((-2 * Math.PI * fcC) / this.sr);
       this.nz[0] += 0.13 * (w1 - this.nz[0]);
       this.nz[1] += aC * (w1 - this.nz[0] - this.nz[1]); this.nz[2] += aC * (this.nz[1] - this.nz[2]);
       const nOral = this.nz[2] * 18;
@@ -826,8 +862,12 @@
       this.gz[1] += aG * (w2 - this.gz[0] - this.gz[1]); this.gz[2] += aG * (this.gz[1] - this.gz[2]);
       const nGl = this.gz[2] * 2.0;
       this.d.fcC = fcC; this.d.fcG = fcG;
-      const glotIn = amp * (g - 0.35) * 14 + nG * nGl * 0.3 * (0.6 + 0.4 * g);
-      const noiseVal = nC * nOral * 0.9 * (0.75 + 0.25 * g);
+      let glotIn = amp * (g - 0.35) * 14 + nG * nGl * 0.3 * (0.6 + 0.4 * g) * (this.nGmul || 1);
+      // ความลาดของสเปกตรัมแหล่งเสียง (คุณภาพเสียง: breathy/soft = ลาดชันขึ้น) — one-pole lowpass, DC gain 1
+      if (this.tilt) { this.glp = (this.glp || 0) + (1 - this.tilt) * (glotIn - (this.glp || 0)); glotIn = this.glp; }
+      // ประตูพื้นที่: ช่องกว้าง (>~nAgate cm²) ลมไม่กระแทกสิ่งกีดขวาง → เสียงซ่าอ่อน (กัน burst ตอนปล่อยดังเกินเสียงเสียดแทรก)
+      const gateC = this.nAgate ? 1 / (1 + (Aoral / this.nAgate) ** 2) : 1;
+      const noiseVal = nC * nOral * 0.9 * (0.75 + 0.25 * g) * (this.nCmul || 1) * gateC;
       const nIdx = Math.min(N - 1, this.cons.idx + 1);
 
       // --- อะคูสติก: 2 ก้าวของท่อต่อหนึ่งตัวอย่าง ---
@@ -889,7 +929,7 @@
     C, RHOC, RHO, MU, NU, CMH2O, RE_CRIT, L_REF, C_WALL, PLACES, OFF, DEFAULTS, OMEGA, KEYS,
     areaFunction, nasalProfile, radReflCoefs, velumIndex, constriction, transfer, peaks, formantsOf, FGRID, invert, INV_KEYS,
     THAI_VOWEL_TARGETS, ROUNDED, get VOWEL_PRESETS() { return VOWEL_PRESETS; }, set VOWEL_PRESETS(v) { VOWEL_PRESETS = v; },
-    TONES, CONS, tokenize, compile, Synth, clamp
+    TONES, TONES_LIT, CONS, tokenize, compile, Synth, clamp, planAt, UNVOICED, get F0_LEAD() { return F0_LEAD; }, set F0_LEAD(v) { F0_LEAD = v; }
   };
 });
 </script>
@@ -1420,17 +1460,21 @@
         c.fillStyle = muted; c.font = '11px system-ui'; c.fillText(VT.TONES[sg.tone].name, x0 + 2, H - 6);
       }
     }
-    // เส้น F0 ตามแผน
-    c.strokeStyle = css.getPropertyValue('--target').trim(); c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath();
+    // เส้น F0 ตามแผน: เส้นประเข้มในช่วงที่เส้นเสียงควรสั่น · จาง ๆ ในพยัญชนะไม่ก้อง (ไม่มี F0 จริงให้เทียบ)
+    const tgtCol = css.getPropertyValue('--target').trim();
     let first = true;
-    for (let t = 0; t <= T; t += 4) {
-      const sg = seq.segs.find((z) => t >= z.t0 && t < z.t0 + z.d); if (!sg || sg.breath || !sg.lab && !sg.st) { first = true; continue; }
-      let f;
-      if (sg.st) { const x = Math.max(0, Math.min(1, (t - sg.rs) / sg.rd)) * 4, k = Math.min(3, Math.floor(x)); f = sg.f0base * Math.pow(2, (sg.st[k] + (sg.st[k + 1] - sg.st[k]) * (x - k)) / 12); }
-      else f = sg.f0a || base;
-      first ? c.moveTo(X(t), Y(f)) : c.lineTo(X(t), Y(f)); first = false;
+    for (const pass of [0, 1]) {
+      c.strokeStyle = tgtCol; c.globalAlpha = pass ? 1 : 0.28; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath();
+      first = true;
+      for (let t = 0; t <= T; t += 4) {
+        const sg = seq.segs.find((z) => t >= z.t0 && t < z.t0 + z.d);
+        if (!sg || sg.breath || (!sg.lab && !sg.st && !sg.onset && !sg.coda) || (pass === 1) === !!sg.unvoiced) { first = true; continue; }
+        const f = VT.planAt(seq, t) || base;
+        first ? c.moveTo(X(t), Y(f)) : c.lineTo(X(t), Y(f)); first = false;
+      }
+      c.stroke();
     }
-    c.stroke(); c.setLineDash([]);
+    c.globalAlpha = 1; c.setLineDash([]);
     // F0 ที่เกิดจริงในเครื่องสังเคราะห์ (เฉพาะช่วงที่เส้นเสียงสั่น)
     c.strokeStyle = css.getPropertyValue('--accent').trim(); c.lineWidth = 2.5; c.beginPath(); first = true;
     for (const [t, f, v] of f0Trace) { if (v < 0.5) { first = true; continue; } first ? c.moveTo(X(t), Y(f)) : c.lineTo(X(t), Y(f)); first = false; }
