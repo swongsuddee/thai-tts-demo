@@ -272,6 +272,7 @@ showPoem('aphai');
  [ 'อ่านกาพย์ยานี 11', `CER ${f2(P.yanee.cer0)} → ${f2(P.yanee.cer)}`, ['good', '✓ ดีขึ้น']],
  [ 'อ่านนิทาน', `CER ${f2(P.tale.cer0)} → ${f2(P.tale.cer)}`, ['good', '✓ ดีขึ้น']],
  [ 'อ่านพระอภัยมณี (กลอนแปด)', `CER ${f2(P.aphai.cer0)} → ${f2(P.aphai.cer)} · ฉันทลักษณ์ผ่านทุกบท`, ['good', '✓ ดีขึ้น']],
+ [ 'เส้น F0 ในหน้าช่องเสียงจำลอง', 'ห่างจากเส้นแผน 0.153 → 0.049 เซมิโทน (คำที่ไม่ได้ใช้ฝึก) · เส้นวรรณยุกต์ใหม่เฉลี่ยจากเสียงคนไทยจริง', ['good', '✓ ดีขึ้น']],
  [ 'Fine-tune Audio8-TTS', 'CER 0.118 → 0.116 (อยู่ในช่วงแกว่งของ seed)', ['warn', '⚠ ไม่ได้ผล']]].forEach(([a, b, [cls, v]]) => {
   const tr = h('tr', null, document.getElementById('concl')); h('td', a, tr); h('td', b, tr); h('span', v, h('td', null, tr), 'verdict ' + cls); });
 </script>
