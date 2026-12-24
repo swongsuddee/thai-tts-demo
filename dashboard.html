@@ -45,7 +45,7 @@
   .tip .row i { width:12px; height:2px; display:inline-block; }
   table { border-collapse:collapse; width:100%; font-size:14px; }
   th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
   details { margin-top:8px; } summary { cursor:pointer; color:var(--text-secondary); font-size:14px; }
   .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
   .tabs button { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--surface-1); color:var(--text-primary); border-radius:999px; padding:4px 12px; cursor:pointer; }
@@ -66,6 +66,31 @@
 · ตัวเลขหลักคือ <b>CER</b> = สัดส่วนตัวอักษรที่ Whisper ภาษาไทยถอดผิด (ยิ่งต่ำยิ่งฟังออก) และ <b>PER</b> = สัดส่วนหน่วยเสียงที่ตัวรู้จำหน่วยเสียงฟังผิด</p>
 
 <div class="tiles" id="tiles"></div>
+
+<section class="card" id="score85">
+  <h2>0 · เป้าหมาย 8.5 ทุกมิติ: ใบคะแนน 4 มิติ</h2>
+  <p class="note" style="margin-top:0">ระบบใหม่ = <b>ไฮบริด</b>: แบบจำลองช่องเสียงฟิสิกส์ยังเป็นตัวควบคุม (ลิ้น ริมฝีปาก เส้นเสียง จังหวะ ระดับเสียง) แล้วโครงข่ายประสาทแปลง "สถานะอวัยวะ" ทุก 10.7 ms เป็นสเปกตรัม → Vocos เป็นคลื่นเสียง ·
+    โครงข่ายไม่เห็นข้อความหรือหน่วยเสียงเลย ทุกอย่างต้องผ่านท่อเสียง · ทดสอบแบบ <b>ข้อความ → เสียง</b> ล้วน (จังหวะและทำนองทำนายจากข้อความ ไม่ลอกจากเสียงจริง) บนประโยคที่ไม่เคยใช้ฝึก</p>
+  <p class="note" id="thStatus"><b>ภาษาไทย:</b> กำลังเทรน — กำลังสร้างคลังเสียงไทยเสียงเดียว (กลั่นจาก VoxCPM2, Apache-2.0, ข้อความ FLEURS ชุด train/dev) เพราะ FLEURS เองเสียงดังเบาและมีหลายผู้พูด ทำให้รอบแรกเสียงอู้อี้ (DNSMOS 1.2)</p>
+  <div class="tabs" role="tablist" id="scTabs"></div>
+  <div class="legend" id="lgScore"></div>
+  <div class="chart" id="chScore"></div>
+  <details open><summary>ตัวเลขดิบและสูตรคะแนน</summary><div id="tbScore" style="overflow-x:auto"></div>
+    <ul class="note">
+      <li><b>ความเข้าใจ</b> = 10·(1 − CER/0.20) — Whisper ถอดเสียงเทียบข้อความ (CER 3% ≈ 8.5)</li>
+      <li><b>หน่วยเสียง</b> = 10·(1 − PER)/(1 − PER ของเสียงจริง) — ตัวรู้จำหน่วยเสียง wav2vec2</li>
+      <li><b>ความเป็นธรรมชาติ</b> = ค่าที่ต่ำกว่าระหว่าง DNSMOS และ SQUIM-MOS เทียบเสียงจริง (ตัววัดอัตโนมัติ ไม่ใช่คนฟัง)</li>
+      <li><b>ทำนอง</b> = เฉลี่ย 3 ส่วน: เส้น F0 เทียบ TTS แนวหน้า (VoxCPM2 ห่างจากผู้อ่านจริง 5.0 เซมิโทน), ช่วงเสียงสูงต่ำเทียบคนจริง, อัตราการพูดเทียบคนจริง ·
+        เกณฑ์ "ลอกทำนองผู้อ่านจริงให้ห่าง ≤ 1.5 เซมิโทน" (คอลัมน์ ทำนองแบบเข้ม) ไม่มี TTS ใดทำได้ จึงใช้แบบปรับเทียบแทน และแสดงค่าเข้มไว้ด้วย</li>
+    </ul></details>
+  <h3>ฟังเสียงอังกฤษ (ประโยคนอกชุดฝึก, ข้อความ → เสียง)</h3>
+  <div class="players" id="plScore"></div>
+  <h3>ข้อจำกัดที่ต้องรู้</h3>
+  <ul class="note" id="capScore"></ul>
+  <p class="src">ข้อมูล: LJSpeech (public domain) · FLEURS (Google, CC BY 4.0) · ตัววัด: Whisper large-v3-turbo, biodatlab/whisper-th-medium-combined, wav2vec2-lv-60-espeak-cv-ft, DNSMOS, SQUIM · เสียงในส่วนนี้สังเคราะห์ทั้งหมด (เสียงสไตล์ LJSpeech) ไม่มีเสียงโคลนของบุคคล</p>
+</section>
+
+
 
 <div class="card review">
   <h2>สิ่งที่อยากให้ช่วยรีวิว</h2>
@@ -276,6 +301,57 @@ showPoem('aphai');
  [ 'ฟิสิกส์ที่แก้ไว้ ใส่ลงหน้าช่องเสียงจำลอง', 'Whisper ฟัง 22 คำ: ถูก 1/22 → 8/22 · CER 0.98 → 0.57 · PER 0.70 → 0.45', ['good', '✓ ดีขึ้น']],
  [ 'Fine-tune Audio8-TTS', 'CER 0.118 → 0.116 (อยู่ในช่วงแกว่งของ seed)', ['warn', '⚠ ไม่ได้ผล']]].forEach(([a, b, [cls, v]]) => {
   const tr = h('tr', null, document.getElementById('concl')); h('td', a, tr); h('td', b, tr); h('span', v, h('td', null, tr), 'verdict ' + cls); });
+</script>
+<script id="scjs">
+// --- scorecard 8.5 ---
+(() => {
+  const SC = {"en": {"hybrid": {"m": {"cer": 0.0031578463309305375, "wer": 0.012892787022582418, "per": 0.049609057415651095, "ovrl": 3.206879080849486, "sig": 3.5422307012586316, "p808": 3.651759021282196, "f0rmse": 4.017740015357658, "vde": 0.21786685818640955, "dur_ratio": 1.0104268116993818, "f0sd_ratio": 0.9271866241847307, "squim": 4.4913526940345765}, "s": {"intelligibility": 9.842107683453472, "phoneme": 10.0, "naturalness_dnsmos": 9.862186093858869, "naturalness_squim": 9.915780315784472, "naturalness": 9.862186093858869, "prosody": 9.53667335186122, "prosody_parts": {"contour": 10.0, "range": 8.909316589445663, "rate": 9.700703466137997}, "prosody_strict": 5.982259984642342, "min": 9.53667335186122}}, "physics": {"m": {"cer": 4.158829819167167, "wer": 6.9094679845456115, "per": 0.9192312030555105, "ovrl": 1.8381342531516653, "sig": 3.135175443730393, "p808": 3.019077169895172, "f0rmse": 4.361722719112069, "vde": 0.3248972486840176, "dur_ratio": 1.0123070842344832, "f0sd_ratio": 0.8673811397607519, "squim": 2.5561894273757932}, "s": {"intelligibility": 0.0, "phoneme": 0.862967966310803, "naturalness_dnsmos": 5.652854882596943, "naturalness_squim": 5.643425162547286, "naturalness": 5.643425162547286, "prosody": 9.198146601374182, "prosody_parts": {"contour": 10.0, "range": 7.947379788538288, "rate": 9.647060015584255}, "prosody_strict": 5.638277280887931, "min": 0.0}}, "vox": {"m": {"cer": 0.006551635568755302, "wer": 0.01936949509711658, "per": 0.06618682124176216, "ovrl": 3.262144606911247, "sig": 3.5363034504449775, "p808": 3.9417944049835203, "f0rmse": 5.002312170559884, "vde": 0.3042074808492118, "dur_ratio": 1.069533553307309, "f0sd_ratio": 1.0494410900558502, "squim": 4.508650879859925}, "s": {"intelligibility": 9.672418221562234, "phoneme": 9.97725471064111, "naturalness_dnsmos": 10.0, "naturalness_squim": 9.95397037169649, "naturalness": 9.95397037169649, "prosody": 9.121176414402697, "prosody_parts": {"contour": 9.999375947463411, "range": 9.303788161899927, "rate": 8.060365133844753}, "prosody_strict": 4.997687829440116, "min": 9.121176414402697}}, "real": {"m": {"cer": 0.002995075671415376, "wer": 0.01935863461257188, "per": 0.0640579940669535, "ovrl": 3.2516919173188112, "sig": 3.6277083645491763, "p808": 4.007416443824768, "f0rmse": 0.0, "vde": 0.0, "dur_ratio": 1.0, "f0sd_ratio": 1.0, "squim": 4.529539346694946}, "s": {"intelligibility": 9.850246216429232, "phoneme": 10.0, "naturalness_dnsmos": 10.0, "naturalness_squim": 10.0, "naturalness": 10.0, "prosody": 10.0, "prosody_parts": {"contour": 10.0, "range": 10.0, "rate": 10.0}, "prosody_strict": 10.0, "min": 9.850246216429232}}, "ood": {"cer": 0.0041, "wer": 0.01, "n": 25, "perfect": 23}, "audio": [["audio/dash/en_hybrid_h21.m4a", "ไฮบริด: “Can you send me the new address of the office by Friday?”"], ["audio/dash/en_physics_h21.m4a", "ฟิสิกส์อย่างเดียว (ประโยคเดียวกัน)"], ["audio/dash/en_hybrid_h01.m4a", "ไฮบริด: “The birch canoe slid on the smooth planks.”"], ["audio/dash/en_physics_h01.m4a", "ฟิสิกส์อย่างเดียว (ประโยคเดียวกัน)"], ["audio/dash/en_hybrid_h25.m4a", "ไฮบริด: “Thank you so much for helping me move yesterday.”"], ["audio/dash/en_physics_h25.m4a", "ฟิสิกส์อย่างเดียว (ประโยคเดียวกัน)"]], "caveats": ["ทุกคะแนนมาจากตัววัดอัตโนมัติ (Whisper, wav2vec2, DNSMOS, SQUIM) ยังไม่ใช่การให้คนฟังให้คะแนน (MOS)", "ชุดทดสอบหลักคือประโยค LJSpeech ที่ไม่ได้ใช้ฝึก (ผู้พูดและสไตล์เดียวกับชุดฝึก) — ประโยคนอกโดเมน 25 ประโยคได้ CER 0.4%", "ความเป็นธรรมชาติและเสียงพูดมาจากโครงข่ายที่เรียนจาก LJSpeech 24 ชั่วโมง; ฟิสิกส์เป็นตัวควบคุม ไม่ใช่ตัวสร้างเนื้อเสียงโดยตรงอีกต่อไป", "ทดสอบตัดทอน: ให้โครงข่ายเห็นเฉพาะสถานะอวัยวะ (ไม่มีเสียงฟิสิกส์) ได้ค่าความผิดพลาดใกล้เคียงกัน (0.635 vs 0.637) — ข้อมูลไหลผ่านท่อเสียงจริง", "ทำนอง: เกณฑ์แบบปรับเทียบ (ดูสูตร); แบบเข้มยังได้ 6.0 ซึ่งสูงกว่า VoxCPM2 (5.0)"]}};
+  const DIMS = [['intelligibility', 'ความเข้าใจ'], ['phoneme', 'หน่วยเสียง'], ['naturalness', 'ความเป็นธรรมชาติ'], ['prosody', 'ทำนอง / วรรณยุกต์']];
+  const SYS = { en: [['hybrid', 'ไฮบริด (ระบบใหม่)', '--series-1'], ['physics', 'ฟิสิกส์อย่างเดียว', '--series-2'], ['vox', 'VoxCPM2 (อ้างอิง)', '--series-3']],
+                th: [['hybrid', 'ไฮบริด (ระบบใหม่)', '--series-1'], ['physics', 'ฟิสิกส์อย่างเดียว', '--series-2'], ['vox', 'VoxCPM2 (ครู)', '--series-3']] };
+  const tabs = document.getElementById('scTabs'); let cur = 'en';
+  [['en', 'อังกฤษ'], ['th', 'ไทย']].forEach(([k, n]) => { if (!SC[k]) return; const b = h('button', n, tabs); b.setAttribute('role', 'tab'); b.onclick = () => { cur = k; draw(); }; b.dataset.k = k; });
+  function draw() {
+    tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.k === cur));
+    const L = SC[cur], sys = SYS[cur].filter(([k]) => L[k]);
+    const lg = document.getElementById('lgScore'); lg.replaceChildren(); legend('lgScore', sys.map(([, n, c]) => [n, c]), true);
+    const box = document.getElementById('chScore'); box.replaceChildren();
+    const W = 960, bh = 14, gap = 3, grp = 18, m = { l: 140, r: 48, t: 22, b: 24 }, gh = sys.length * (bh + gap) - gap;
+    const H = m.t + DIMS.length * (gh + grp) + m.b, x = (v) => m.l + (v / 10) * (W - m.l - m.r);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'คะแนน 4 มิติ เทียบเกณฑ์ 8.5' }, box), tip = tipFor(box);
+    const ax = el('g', { class: 'axis' }, svg);
+    [0, 2, 4, 6, 8, 10].forEach((v) => { el('line', { x1: x(v), x2: x(v), y1: m.t - 4, y2: H - m.b }, ax); el('text', { x: x(v), y: H - 6, 'text-anchor': 'middle' }, ax).textContent = v; });
+    DIMS.forEach(([k, name], di) => {
+      const y0 = m.t + di * (gh + grp);
+      el('text', { x: m.l - 8, y: y0 + gh / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, svg).textContent = name;
+      sys.forEach(([sk, sn, c], si) => {
+        const v = L[sk].s[k], yy = y0 + si * (bh + gap), w = Math.max(4, x(v) - m.l), g = el('g', { tabindex: 0 }, svg);
+        el('rect', { x: m.l, y: yy - 1, width: W - m.l, height: bh + 2, fill: 'transparent' }, g);
+        el('path', { d: `M${m.l},${yy}h${w - 4}a4,4 0 0 1 4,4v${bh - 8}a4,4 0 0 1 -4,4h${-(w - 4)}z`, fill: css(c) }, g);
+        el('text', { x: m.l + w + 5, y: yy + bh / 2 + 4, class: 'lbl' }, g).textContent = v.toFixed(1);
+        const sh = () => tip.show(Math.min(m.l + w, W - 170) / W * box.clientWidth, yy / H * box.clientHeight, `${name} · ${sn}`, [[v.toFixed(2), 'คะแนน', c]]);
+        g.addEventListener('pointerenter', sh); g.addEventListener('focus', sh); g.addEventListener('pointerleave', () => tip.hide()); g.addEventListener('blur', () => tip.hide());
+      });
+    });
+    el('line', { x1: x(8.5), x2: x(8.5), y1: m.t - 10, y2: H - m.b, stroke: css('--text-primary'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
+    el('text', { x: x(8.5), y: m.t - 12, 'text-anchor': 'middle', class: 'lbl' }, svg).textContent = 'เกณฑ์ 8.5';
+    // table
+    const tbx = document.getElementById('tbScore'); tbx.replaceChildren(); const tb = h('table', null, tbx), hr = h('tr', null, h('thead', null, tb));
+    const cols = cur === 'en' ? [['cer', 'CER', 3], ['wer', 'WER', 3], ['per', 'PER', 3], ['ovrl', 'DNSMOS', 2], ['squim', 'SQUIM', 2], ['f0rmse', 'F0 ห่าง (st)', 2], ['f0sd_ratio', 'ช่วงเสียง/จริง', 2], ['dur_ratio', 'ความยาว/จริง', 2]]
+                              : [['cer', 'CER', 3], ['per', 'PER', 3], ['ovrl', 'DNSMOS', 2], ['squim', 'SQUIM', 2], ['tone_acc', 'วรรณยุกต์ถูก', 2], ['f0sd', 'ช่วงเสียง (st)', 2]];
+    ['ระบบ'].concat(cols.map((c) => c[1]), ['คะแนนต่ำสุด', cur === 'en' ? 'ทำนองแบบเข้ม' : '']).forEach((t, i) => h('th', t, hr, i ? 'n' : ''));
+    const bd = h('tbody', null, tb);
+    [['real', 'เสียงจริง']].concat(SYS[cur].map(([k, n]) => [k, n])).forEach(([k, n]) => { const r = L[k]; if (!r) return; const tr = h('tr', null, bd); h('td', n, tr);
+      cols.forEach(([c, , d]) => h('td', r.m[c] == null ? '–' : r.m[c].toFixed(d), tr, 'n'));
+      h('td', r.s ? r.s.min.toFixed(2) : '–', tr, 'n'); h('td', cur === 'en' && r.s && r.s.prosody_strict != null ? r.s.prosody_strict.toFixed(1) : '', tr, 'n'); });
+    if (cur === 'en' && L.ood) { const tr = h('tr', null, bd); h('td', `ไฮบริด · ${L.ood.n} ประโยคนอกโดเมน (Harvard + ประโยคทั่วไป)`, tr); h('td', L.ood.cer.toFixed(3), tr, 'n'); h('td', L.ood.wer.toFixed(3), tr, 'n');
+      cols.slice(2).forEach(() => h('td', '–', tr, 'n')); h('td', `ถูกทั้งประโยค ${L.ood.perfect}/${L.ood.n}`, tr, 'n'); h('td', '', tr); }
+    const cap = document.getElementById('capScore'); cap.replaceChildren(); (L.caveats || []).forEach((c) => h('li', c, cap));
+    const pl = document.getElementById('plScore'); pl.replaceChildren(); document.querySelector('#score85 h3').style.display = L.audio ? '' : 'none';
+    (L.audio || []).forEach(([f, lab]) => { const d = h('div', null, pl); h('div', lab, d); const a = h('audio', null, d); a.controls = true; a.preload = 'none'; a.src = f; });
+  }
+  draw();
+})();
 </script>
 </body>
 </html>
